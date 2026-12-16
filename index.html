@@ -96,6 +96,7 @@ h1{font:400 26px/1.05 'Luckiest Guy',Impact,sans-serif;margin:0;letter-spacing:.
 details{margin-top:8px;font-size:14px;text-align:left}summary{cursor:pointer;font-weight:800;min-height:32px}
 .go2{margin-top:8px;background:none;border:2px solid var(--ink);color:var(--ink);border-radius:12px;padding:8px 16px;font-weight:800;min-height:44px}
 .small{font-size:13px;opacity:.8}
+.lvls{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.lvls .go2{margin:0;padding:6px 12px;font-size:14px}
 .cred{font-size:12px;margin-top:10px;opacity:.75}
 .card .go{margin:8px 0 4px}
 @media(max-height:720px){.card h2{font-size:26px}.card p{font-size:14px;margin:4px 0}.card ul{font-size:13px;margin:6px 0}.go{padding:8px 22px;font-size:20px}}
@@ -485,7 +486,7 @@ $('card').innerHTML=`<h2>Bonus finito!</h2><div class="stars">${'★'.repeat(st)
 $('stage').classList.add('menu');$('card').className='card';$('ov').hidden=false;$('goBtn').onclick=startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
 
 /* ---------- versione e aggiornamenti ---------- */
-const VERSION='1.2.0',NEWS='nuovo livello all\'ingresso della scuola, con telefono e visitatori da controllare';
+const VERSION='1.2.1',NEWS='puoi provare subito ogni livello dalla scelta del bidello';
 function banner(txt,btn,fn){$('updTxt').textContent=txt;const b=$('updBtn');b.hidden=!btn;if(btn){b.textContent=btn;b.onclick=fn}$('upd').hidden=false}
 function swInit(){$('updX').onclick=()=>{$('upd').hidden=true};
 try{const prev=localStorage.getItem('bidello-ver');if(prev&&prev!==VERSION){banner('Aggiornato alla versione '+VERSION+'! Novità: '+NEWS+'.');setTimeout(()=>{$('upd').hidden=true},9000)}localStorage.setItem('bidello-ver',VERSION)}catch(e){}
@@ -579,10 +580,10 @@ if(u>1.3&&Math.floor(u*2)%2===0)otext('Tocca per continuare',180,575,22,'#fff',1
 
 /* ---------- scelta bidello ---------- */
 function showSelect(){running=false;stopMusic();$('stage').classList.add('menu');const card=$('card');card.className='card sel';
-card.innerHTML=`<h2>Scegli il tuo bidello</h2><div class="avs">${JAN.map((j,i)=>`<button class="av" data-i="${i}" aria-pressed="false" aria-label="${j.n}"><canvas width="120" height="120"></canvas><span>${j.n}</span></button>`).join('')}</div><div id="det"></div><button class="go" id="goBtn">Gioca</button>
+card.innerHTML=`<h2>Scegli il tuo bidello</h2><div class="avs">${JAN.map((j,i)=>`<button class="av" data-i="${i}" aria-pressed="false" aria-label="${j.n}"><canvas width="120" height="120"></canvas><span>${j.n}</span></button>`).join('')}</div><div id="det"></div><button class="go" id="goBtn">Gioca</button><p class="small" style="margin:10px 0 4px"><b>Prova un livello</b></p><div class="lvls">${[[1,'Aula'],[2,'Bagni'],[3,'Laboratorio'],[4,'Ingresso'],[0,'Bonus']].map(([n,t])=>`<button class="go2 lv" data-l="${n}">${t}</button>`).join('')}</div>
 <details><summary>Come si gioca</summary><ul><li><b>Joystick</b>: muovi il bidello (o frecce/WASD)</li><li><b>Scopa</b>: raccogli carte e bottigliette e allontani gli alunni (Spazio)</li><li><b>Spray</b>: pulisce la pipì e fa scappare tutti (E). Ricarica al carrello rosso</li><li>Se lo sporco arriva al 100% il Preside ti richiama</li><li>Occhio alle pozzanghere e prendi il caffè!</li><li><b>Ingresso</b>: ferma con la scopa chi ha il cartellino rosso e corri al telefono quando squilla</li></ul></details><p class="cred">Gioco ideato da Gianpaolo Papa · © Tutti i diritti riservati · v${VERSION}</p>`;
 card.querySelectorAll('.av').forEach(b=>{face(b.querySelector('canvas').getContext('2d'),JAN[b.dataset.i],120);b.onclick=()=>{S.char=+b.dataset.i;initAudio();sfx('pick');selUpd();if(!running)buildScene()}});
-$('goBtn').onclick=startLevel;selUpd();$('ov').hidden=false;if(!running)buildScene()}
+$('goBtn').onclick=startLevel;card.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{const n=+b.dataset.l;if(n){S.level=n;S.score=0;startLevel()}else{S.score=0;startBonus()}});selUpd();$('ov').hidden=false;if(!running)buildScene()}
 function selUpd(){const j=JJ();document.querySelectorAll('.av').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===(S.char|0)));
 $('det').innerHTML=`<p class="pk"><b>${j.n}</b>: ${j.perk}</p>`+['Velocità','Scopa','Spray','Equilibrio'].map((l,k)=>`<div class="st"><span>${l}</span><span class="bar">${[1,2,3,4,5].map(v=>`<i class="${v<=j.st[k]?'on':''}"></i>`).join('')}</span></div>`).join('');
 $('goBtn').textContent='Gioca con '+j.n}

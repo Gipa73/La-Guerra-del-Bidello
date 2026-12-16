@@ -16,6 +16,7 @@ Dopo la prima apertura funziona anche senza internet.
 
 ## Versioni
 
+- **1.2.1** – puoi provare subito ogni livello dalla schermata di scelta del bidello
 - **1.2.0** – nuovo livello all'ingresso della scuola: rispondi al telefono della portineria e ferma chi non è autorizzato
 - **1.1.0** – livello bonus nel corridoio, numero di versione e avviso quando esce un aggiornamento
 - **1.0.0** – prima versione: aule, bagni, laboratorio con il tecnico Marco, 5 bidelli, intro animata
