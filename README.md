@@ -2,7 +2,7 @@
 
 Gioco ideato da **Gianpaolo Papa** · © Tutti i diritti riservati.
 
-Un gioco arcade in 3D per telefono: scegli uno dei cinque bidelli (Giovanni, Denise, Gianni, Manuela, Gianpaolo), pulisci aule, bagni e laboratorio di informatica e difenditi dagli alunni incivili con scopa e spray. Nel laboratorio ti aiuta il tecnico Marco. All'ingresso devi rispondere al telefono e fermare chi entra senza permesso. Dopo il laboratorio c'è il **livello bonus**: il bidello infuriato lancia bottigliette d'acqua agli alunni che scappano nel corridoio.
+Un gioco arcade in 3D per telefono: scegli uno dei cinque bidelli (Giovanni, Denise, Gianni, Manuela, Gianpaolo), pulisci aule, bagni e laboratorio di informatica e difenditi dagli alunni incivili con scopa e spray. Nel laboratorio ti aiuta il tecnico Marco. All'ingresso devi rispondere al telefono e fermare chi entra senza permesso. Dopo l'ingresso c'è la **raccolta differenziata**: butta ogni rifiuto nel bidone giusto. Dopo il laboratorio c'è il **livello bonus**: il bidello infuriato lancia bottigliette d'acqua agli alunni che scappano nel corridoio.
 
 ## Gioca
 
@@ -16,6 +16,7 @@ Dopo la prima apertura funziona anche senza internet.
 
 ## Versioni
 
+- **1.3.0** – nuovo livello Raccolta differenziata: butta carta, plastica e alluminio e umido nel bidone giusto
 - **1.2.1** – puoi provare subito ogni livello dalla schermata di scelta del bidello
 - **1.2.0** – nuovo livello all'ingresso della scuola: rispondi al telefono della portineria e ferma chi non è autorizzato
 - **1.1.0** – livello bonus nel corridoio, numero di versione e avviso quando esce un aggiornamento
