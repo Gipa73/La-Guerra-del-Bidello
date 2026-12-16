@@ -1,0 +1,17 @@
+{
+  "name": "La guerra del bidello",
+  "short_name": "Bidello",
+  "description": "Gioco ideato da Gianpaolo Papa. Pulisci aule, bagni e laboratorio e difenditi dagli alunni incivili con scopa e spray.",
+  "lang": "it",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#f2c14e",
+  "theme_color": "#f2c14e",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
