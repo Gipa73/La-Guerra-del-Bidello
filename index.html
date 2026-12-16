@@ -30,6 +30,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 header h1{flex:1}
 #mute{min-height:32px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:8px;font-weight:800;font-size:12px;padding:0 6px;white-space:nowrap;position:relative}
 #mute::after{content:'';position:absolute;inset:-6px}
+#upd{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;background:#1f1a10;color:#fff;border-radius:14px;padding:6px 6px 6px 14px;display:flex;gap:6px;align-items:center;font-weight:800;font-size:14px;box-shadow:0 4px 0 #0006;width:max-content;max-width:calc(100% - 16px)}
+#upd[hidden],#upd button[hidden]{display:none}#upd button{min-height:40px;border:0;border-radius:10px;font-weight:800;padding:0 12px;flex:none}#updBtn{background:#ffd23f;color:#1f1a10}#updX{background:transparent;color:#fff;font-size:16px}
+#meter.bonus i{background:#1d8fd6}
 #mute:focus-visible{outline:3px solid #1d6fd6;outline-offset:2px}
 h1{font:400 26px/1.05 'Luckiest Guy',Impact,sans-serif;margin:0;letter-spacing:.5px;color:var(--ink)}
 #lvl{font-weight:800;font-size:14px;background:var(--board);color:#f7ecd2;padding:4px 10px;border-radius:99px;white-space:nowrap}
@@ -41,6 +44,7 @@ h1{font:400 26px/1.05 'Luckiest Guy',Impact,sans-serif;margin:0;letter-spacing:.
 #stage{flex:1;position:relative;min-height:0;border-radius:14px;overflow:hidden;background:#3a2e18;box-shadow:0 5px 0 #0004}
 #gl,#cv{display:block;position:absolute;inset:0;width:100%;height:100%}
 </style>
+<div id="upd" hidden role="status"><span id="updTxt"></span><button id="updBtn" hidden>Aggiorna</button><button id="updX" aria-label="Chiudi">✕</button></div>
 <div id="app">
 <div id="hud">
 <span class="chip" id="time">⏱ 60</span>
@@ -101,7 +105,7 @@ details{margin-top:8px;font-size:14px;text-align:left}summary{cursor:pointer;fon
 <p>Scope, spray e alunni incivili: la scuola ha bisogno di te!</p>
 <button class="go" id="goBtn">Inizia</button>
 <p class="small">Alza il volume per la musica</p>
-<p class="cred">Gioco ideato da Gianpaolo Papa · © Tutti i diritti riservati</p>
+<p class="cred">Gioco ideato da Gianpaolo Papa · © Tutti i diritti riservati<br><span id="verl"></span></p>
 </div></div>
 </div>
 </div>
@@ -235,9 +239,9 @@ function hud(){$('time').textContent='⏱ '+Math.max(0,Math.ceil(G.time));$('sco
 
 function end(win){running=false;stopMusic();sfx(win?'bell':'lose');act.broom=false;S.best=Math.max(S.best,S.score);const card=$('card');
 if(win){const st=G.dirt<20?3:G.dirt<50?2:1,bonus=st*50;S.score+=bonus;S.best=Math.max(S.best,S.score);
-card.innerHTML=`<h2>Driiin! Campanella!</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${levelName(S.level)} pulita al ${100-Math.round(G.dirt)}%</p><p>Bonus pulizia: +${bonus}<br>Punti: <b>${S.score}</b> · Record: ${S.best}</p><p>Prossimo: <b>${levelName(S.level+1)}</b>${isLab(S.level+1)?' con il tecnico Marco!':''}</p><button class="go" id="goBtn">Prossimo livello</button><br><button class="go2" id="chBtn">Cambia bidello</button>`;S.level++}
+card.innerHTML=`<h2>Driiin! Campanella!</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${levelName(S.level)} pulita al ${100-Math.round(G.dirt)}%</p><p>Bonus pulizia: +${bonus}<br>Punti: <b>${S.score}</b> · Record: ${S.best}</p>${isLab(S.level)?'<p><b>Livello bonus sbloccato!</b> Gli alunni hanno fatto infuriare il bidello: colpiscili con le bottigliette mentre scappano!</p>':`<p>Prossimo: <b>${levelName(S.level+1)}</b>${isLab(S.level+1)?' con il tecnico Marco!':''}</p>`}<button class="go" id="goBtn">${isLab(S.level)?'Livello bonus!':'Prossimo livello'}</button><br><button class="go2" id="chBtn">Cambia bidello</button>`;S.level++}
 else{S.score=G.startScore;card.innerHTML=`<h2>Il Preside ti chiama!</h2><p>Lo sporco ha raggiunto il 100% in ${levelName(S.level)}.</p><p>Ricordati: la scopa per le carte, lo spray per la pipì.</p><p>Record: ${S.best}</p><button class="go" id="goBtn">Riprova</button><br><button class="go2" id="chBtn">Cambia bidello</button>`}
-$('stage').classList.add('menu');$('card').className='card';$('ov').hidden=false;$('goBtn').onclick=startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
+$('stage').classList.add('menu');$('card').className='card';$('ov').hidden=false;$('goBtn').onclick=(win&&isLab(S.level-1))?startBonus:startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
 
 /* ---------- disegno 2D (intro) ---------- */
 function drawTrash(t){cx.save();cx.translate(t.x,t.y);cx.rotate(t.rot);
@@ -286,6 +290,7 @@ for(const s of[-1,1]){const ap=new T3.Group();ap.position.set(0,22,s*8);mk(GC(2.
 if(o.kid)mk('box',o.pack||'#333a50',5,11,10,-8.5,17,0,b);
 const h=new T3.Group();h.position.y=33;b.add(h);
 mk('sph',o.skin,9.2,9.2,9.2,0,0,0,h);for(const s of[-1,1])mk('sph',o.skin,2.2,2.6,1.6,0,0,s*9,h);
+if(o.angry)for(const s of[-1,1]){const br=mk('box','#1f1a10',1.2,1.2,4.6,9.4,5,s*3.4,h);br.rotation.x=s*.55}
 for(const s of[-1,1]){mk('sph','#ffffff',2.8,3.1,2.8,7.3,1.2,s*3.4,h);mk('sph','#111111',1.45,1.6,1.45,9.7,1.3,s*3.4,h);if(o.f)mk('box','#111111',.5,1.8,.5,8.6,4.6,s*4.8,h)}
 mk('sph',shade(o.skin,.88),1.9,1.7,1.9,9.6,-1.6,0,h);
 mk('sph',o.f?'#c0392b':'#5a2a10',.9,1,3,o.beard?10.6:8.7,-4.8,0,h);
@@ -312,7 +317,8 @@ else{g=new T3.Group();mk('cyl',BOM(),3,13,3,0,0,0,g);mk('cyl','#e8463c',3.2,4,3.
 t.m=g;dynG.add(g)}
 function killT(t){if(t.m&&dynG)dynG.remove(t.m)}
 function makeCoffee(c){const g=new T3.Group();mk('cyl','#ffffff',4.5,8,4.5,0,0,0,g);mk('cyl','#6b3b1a',4,.5,4,0,4.1,0,g);mk('tor','#ffffff',.7,.7,.7,5,0,0,g);g.position.set(X(c.x),8,Z(c.y));if(dynG)dynG.add(g);return g}
-function spawn3(x,y,h,col,n,sp,size,life){if(!dynG)return;for(let i=0;i<n;i++){const m=new T3.Mesh(GEO.sph,new T3.MeshBasicMaterial({color:col,transparent:true,opacity:.8,depthWrite:false}));m.userData.own=1;const a=rnd(0,6.28),v=rnd(sp*.3,sp);m.position.set(X(x)+rnd(-4,4),h+rnd(-3,3),Z(y)+rnd(-4,4));m.scale.setScalar(size*.4);dynG.add(m);P3.push({m,vx:Math.cos(a)*v,vy:rnd(5,25),vz:Math.sin(a)*v,life,max:life,size})}}
+function spawn3(x,y,h,col,n,sp,size,life){spawnRaw(X(x),h,Z(y),col,n,sp,size,life)}
+function spawnRaw(px,py,pz,col,n,sp,size,life){if(!dynG)return;for(let i=0;i<n;i++){const m=new T3.Mesh(GEO.sph,new T3.MeshBasicMaterial({color:col,transparent:true,opacity:.8,depthWrite:false}));m.userData.own=1;const a=rnd(0,6.28),v=rnd(sp*.3,sp);m.position.set(px+rnd(-4,4),py+rnd(-3,3),pz+rnd(-4,4));m.scale.setScalar(size*.4);dynG.add(m);P3.push({m,vx:Math.cos(a)*v,vy:rnd(5,25),vz:Math.sin(a)*v,life,max:life,size})}}
 function upd3(dt){for(let i=P3.length-1;i>=0;i--){const q=P3[i];q.life-=dt;if(q.life<=0||!q.m.parent){if(q.m.parent)q.m.parent.remove(q.m);q.m.material.dispose();P3.splice(i,1);continue}const k=1-q.life/q.max;q.m.position.x+=q.vx*dt;q.m.position.y+=q.vy*dt;q.m.position.z+=q.vz*dt;q.m.scale.setScalar(q.size*(.4+k));q.m.material.opacity=.8*(1-k)}}
 
 function buildScene(){if(!renderer||!G)return;clearG(roomG);clearG(dynG);clearG(charG);roomG=new T3.Group();dynG=new T3.Group();charG=new T3.Group();scene.add(roomG,dynG,charG);
@@ -384,9 +390,70 @@ const p=G.p,px=mx+p.x*sx,py=Y(p.y),a=p.ang;cx.fillStyle=JJ().smock;cx.strokeStyl
 if(G.time<10){cx.fillStyle='#d6332a22';cx.fillRect(0,0,VW,VH)}}
 let lastF=0;
 function frame(ts){const dt=Math.min(.05,(ts-(lastF||ts))/1000);lastF=ts;
-if(!inIntro&&renderer&&G){if(running)update(dt);sync3(dt);renderer.render(scene,cam3);overlay()}
+if(!inIntro&&renderer){if(bonus){updBonus(dt);if(bonus)syncBonus();renderer.render(scene,cam3);if(bonus)overlayB()}else if(G){if(running)update(dt);sync3(dt);renderer.render(scene,cam3);overlay()}}
 requestAnimationFrame(frame)}
 function menuG(){G={rects:buildRoom(S.level),p:{x:200,y:470,ang:-1.57,walk:0,slip:0,sweep:0,fast:0,spr:0},kids:[],trash:[],fx:[],cart:{x:16,y:596,w:46,h:34},time:60,sprays:5,dirt:0,camA:-1.57};buildScene();for(let i=0;i<8;i++){const q=freePt(10);addTrash(pick(['carta','bottiglia','carta']),q.x,q.y)}}
+
+/* ---------- livello bonus ---------- */
+let B=null,bonus=false;const BZ0=40,BEND=-470;
+function startBonus(){initAudio();startMusic();$('ov').hidden=true;$('stage').classList.remove('menu');$('card').className='card';
+B={t:40,px:0,cd:0,throwT:0,kids:[],bottles:[],fx:[],hits:0,esc:0,spawn:.8,steam:0,walk:0,mv:0};running=false;bonus=true;
+$('bBroom').textContent='Lancia';$('bSpray').style.visibility='hidden';$('meter').classList.add('bonus');buildBonus();
+B.fx.push({x:0,y:58,z:BZ0,life:2.5,txt:'Adesso basta!',c:'#d6332a'});hudB()}
+function buildBonus(){clearG(roomG);clearG(dynG);clearG(charG);roomG=new T3.Group();dynG=new T3.Group();charG=new T3.Group();scene.add(roomG,dynG,charG);renderer.setClearColor('#f4e3b5');
+const fc=document.createElement('canvas');fc.width=140;fc.height=640;const f=fc.getContext('2d');for(let y=0;y<640;y+=20)for(let x=0;x<140;x+=20){f.fillStyle=((x+y)/20)%2?'#e6dcc0':'#cfc29c';f.fillRect(x,y,20,20)}
+const fl=new T3.Mesh(new T3.PlaneGeometry(140,640),new T3.MeshToonMaterial({map:new T3.CanvasTexture(fc),gradientMap:grad}));fl.userData.own=1;fl.rotation.x=-Math.PI/2;fl.position.set(0,0,-240);roomG.add(fl);
+for(const s of[-1,1]){mk('box','#efe0b8',6,70,640,s*73,35,-240,roomG);mk('box','#c98f4a',7,20,641,s*73,10,-240,roomG);
+for(let z=72,i=0;z>-540;z-=24,i++){if(i%5===2){mk('box','#8a5a2b',2,46,20,s*69.5,23,z-12,roomG);mk('box','#9fd4f0',1,12,8,s*68.4,34,z-12,roomG)}else{mk('box',i%2?'#3b6fb6':'#2f5c99',8,48,22,s*66,24,z-12,roomG);for(let v=0;v<3;v++)mk('box','#1f3a66',1,1,14,s*61.9,38+v*2.5,z-12,roomG)}}}
+mk('box','#efe0b8',152,70,6,0,35,-560,roomG);mk('box','#8a5a2b',22,48,2,-11.5,24,-556,roomG);mk('box','#8a5a2b',22,48,2,11.5,24,-556,roomG);
+const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return new T3.CanvasTexture(c)};
+const ex=new T3.Mesh(new T3.PlaneGeometry(40,10),new T3.MeshBasicMaterial({map:tex(256,64,e=>{e.fillStyle='#1f8a3a';e.fillRect(0,0,256,64);e.fillStyle='#fff';e.font='40px "Luckiest Guy",Impact,sans-serif';e.textAlign='center';e.fillText('USCITA',128,48)})}));ex.userData.own=1;ex.position.set(0,58,-556.5);roomG.add(ex);
+const bn=new T3.Mesh(new T3.PlaneGeometry(90,17),new T3.MeshBasicMaterial({side:T3.DoubleSide,map:tex(512,96,b=>{b.fillStyle='#d6332a';b.fillRect(0,0,512,96);b.fillStyle='#ffd23f';b.font='60px "Luckiest Guy",Impact,sans-serif';b.textAlign='center';b.fillText('LIVELLO BONUS',256,72)})}));bn.userData.own=1;bn.position.set(0,62,-160);roomG.add(bn);
+PL=makePerson3D(Object.assign({janitor:1,angry:1},JJ()));PL.bp.visible=false;charG.add(PL.g)}
+function bottleMesh(){const m=new T3.Group();mk('cyl',BOM(),2.6,11,2.6,0,0,0,m);mk('cyl','#e8463c',2.8,3.5,2.8,0,0,0,m);mk('cyl','#1d6fd6',1.4,2,1.4,0,6.5,0,m);return m}
+function throwB(){const b=B;b.cd=.38;b.throwT=.25;sfx('broom');const x0=b.px+6,y0=34,z0=BZ0-6;let tgt=null,bd=1e9;
+for(const k of b.kids)if(k.state==='run'&&k.z<z0&&Math.abs(k.x-b.px)<28){const d=z0-k.z;if(d<bd){bd=d;tgt=k}}
+const vz=-230;let vx=0,vy=55;if(tgt){const tt=Math.max(.15,(z0-tgt.z)/(230-tgt.sp));vx=Math.max(-70,Math.min(70,(tgt.x+Math.cos(tgt.ph)*tgt.zz*2*tt-x0)/tt));vy=Math.min(160,(18-y0+.5*180*tt*tt)/tt)}
+const m=bottleMesh();m.position.set(x0,y0,z0);dynG.add(m);b.bottles.push({m,x:x0,y:y0,z:z0,vx,vy,vz,dead:0,life:.4})}
+function updBonus(dt){const b=B;b.t-=dt;b.cd-=dt;b.throwT-=dt;
+const jx=Math.max(-1,Math.min(1,joy.x+((keys.ArrowRight||keys.d)?1:0)-((keys.ArrowLeft||keys.a)?1:0)));b.px=Math.max(-50,Math.min(50,b.px+jx*110*dt));b.mv=Math.abs(jx)>.1?1:0;if(b.mv)b.walk+=dt*10;
+if(act.broom&&b.cd<=0)throwB();
+const lvl=1-Math.max(0,b.t)/40;b.spawn-=dt;if(b.spawn<=0){b.spawn=rnd(.7,1.3)-lvl*.4;const st=pick(['short','short','pony','curly']);const P=makePerson3D({kid:1,skin:pick(SKIN),shirt:pick(SHIRT),hair:pick(HAIR),style:st,f:st==='pony',pack:pick(['#333a50','#5a2a3a','#2a4a5a'])});
+const fl=label('!!','#d6332a');fl.position.y=58;P.g.add(fl);charG.add(P.g);b.kids.push({x:rnd(-45,45),z:BZ0-34,sp:rnd(55,80)+lvl*40,ph:rnd(0,6),zz:rnd(10,22),P,state:'run',t:0,bob:0});if(Math.random()<.3)sfx('eek')}
+for(const k of b.kids){k.bob+=dt*14;if(k.state==='run'){k.z-=k.sp*dt;k.ph+=dt*2.5;k.x=Math.max(-50,Math.min(50,k.x+Math.cos(k.ph)*k.zz*dt*2));if(k.z<BEND){k.state='gone';b.esc++;charG.remove(k.P.g)}}
+else if(k.state==='hit'){k.t+=dt;if(k.t>1.3){k.state='gone';charG.remove(k.P.g)}}}
+b.kids=b.kids.filter(k=>k.state!=='gone');
+for(const o of b.bottles){if(o.dead){o.life-=dt;continue}o.vy-=180*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.z+=o.vz*dt;o.m.position.set(o.x,o.y,o.z);o.m.rotation.x+=dt*14;
+for(const k of b.kids)if(k.state==='run'&&Math.abs(k.x-o.x)<9&&Math.abs(k.z-o.z)<10&&o.y<44){k.state='hit';k.t=0;o.dead=1;o.m.visible=false;b.hits++;S.score+=20;sfx('splash');sfx('eek');spawnRaw(o.x,o.y,o.z,'#7fd0ff',12,40,3,.6);b.fx.push({x:k.x,y:52,z:k.z,life:1,txt:pick(['+20','Ahia! +20','Splash! +20']),c:'#1d6fd6'});break}
+if(!o.dead&&o.y<2){o.dead=1;o.m.visible=false;sfx('plic');spawnRaw(o.x,2,o.z,'#9fd4f0',6,25,2,.4)}}
+b.bottles=b.bottles.filter(o=>{if((o.dead&&o.life<=0)||o.z<-600){dynG.remove(o.m);return false}return true});
+b.steam-=dt;if(b.steam<=0){b.steam=.3;spawnRaw(b.px+rnd(-4,4),48,BZ0,'#ffffff',2,10,2.5,.8)}
+for(const f of b.fx)f.life-=dt;b.fx=b.fx.filter(f=>f.life>0);upd3(dt);hudB();if(b.t<=0)endBonus()}
+function syncBonus(){const b=B;if(!PL)return;PL.g.position.set(b.px,0,BZ0);PL.g.rotation.y=Math.PI/2;animP(PL,b.walk,b.mv);
+if(b.throwT>0)PL.arms[1].rotation.z=-2.4*Math.sin((.25-b.throwT)/.25*Math.PI);
+for(const k of b.kids){k.P.g.position.set(k.x,0,k.z);k.P.g.rotation.y=Math.PI/2;if(k.state==='hit'){k.P.g.rotation.x=-Math.min(1,k.t*5)*1.4;animP(k.P,0,0)}else animP(k.P,k.bob,1.3)}
+cam3.position.set(b.px*.5,78,BZ0+98);cam3.lookAt(b.px*.2,0,BZ0-170)}
+function overlayB(){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(DPR,0,0,DPR,0,0);_v=_v||V3();
+cx.textAlign='center';cx.font='20px "Luckiest Guy",Impact,sans-serif';cx.lineWidth=4;cx.strokeStyle='#fff';
+for(const f of B.fx){_v.set(f.x,f.y+(1-Math.min(1,f.life))*20,f.z).project(cam3);if(_v.z>1)continue;const sx=(_v.x+1)/2*VW,sy=(1-_v.y)/2*VH;cx.globalAlpha=Math.min(1,f.life*1.6);cx.strokeText(f.txt,sx,sy);cx.fillStyle=f.c;cx.fillText(f.txt,sx,sy)}
+cx.globalAlpha=1;cx.textAlign='start';if(B.t<8){cx.fillStyle='#d6332a22';cx.fillRect(0,0,VW,VH)}}
+function hudB(){$('time').textContent='⏱ '+Math.max(0,Math.ceil(B.t));$('score').textContent='★ '+S.score;$('mf').style.width=Math.min(100,B.hits/15*100)+'%';$('mt').textContent='Colpiti '+B.hits+'/15';$('spray').textContent='Scappati '+B.esc}
+function endBonus(){bonus=false;stopMusic();sfx('bell');act.broom=false;$('bBroom').textContent='Scopa';$('bSpray').style.visibility='';$('meter').classList.remove('bonus');
+const st=B.hits>=15?3:B.hits>=8?2:1,bp=st*50;S.score+=bp;S.best=Math.max(S.best,S.score);
+$('card').innerHTML=`<h2>Bonus finito!</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>Alunni colpiti: <b>${B.hits}</b> · scappati: ${B.esc}</p><p>Bonus mira: +${bp}<br>Punti: <b>${S.score}</b> · Record: ${S.best}</p><p>Prossimo: <b>${levelName(S.level)}</b></p><button class="go" id="goBtn">Prossimo livello</button><br><button class="go2" id="chBtn">Cambia bidello</button>`;
+$('stage').classList.add('menu');$('card').className='card';$('ov').hidden=false;$('goBtn').onclick=startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
+
+/* ---------- versione e aggiornamenti ---------- */
+const VERSION='1.1.0',NEWS='livello bonus nel corridoio e avviso degli aggiornamenti';
+function banner(txt,btn,fn){$('updTxt').textContent=txt;const b=$('updBtn');b.hidden=!btn;if(btn){b.textContent=btn;b.onclick=fn}$('upd').hidden=false}
+function swInit(){$('updX').onclick=()=>{$('upd').hidden=true};
+try{const prev=localStorage.getItem('bidello-ver');if(prev&&prev!==VERSION){banner('Aggiornato alla versione '+VERSION+'! Novità: '+NEWS+'.');setTimeout(()=>{$('upd').hidden=true},9000)}localStorage.setItem('bidello-ver',VERSION)}catch(e){}
+try{if(!('serviceWorker' in navigator)||!/^https?:$/.test(location.protocol))return;let want=false;
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(want)location.reload()});
+navigator.serviceWorker.register('sw.js').then(reg=>{const show=w=>banner('È disponibile una nuova versione del gioco!','Aggiorna',()=>{want=true;$('updBtn').textContent='Aggiorno…';w.postMessage('skip')});
+if(reg.waiting&&navigator.serviceWorker.controller)show(reg.waiting);
+reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)show(w)})});
+setInterval(()=>reg.update().catch(()=>{}),20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}catch(e){}}
 
 /* ---------- comandi ---------- */
 const jz=$('joy'),kn=$('knob');let jid=null;
@@ -400,7 +467,7 @@ bb.addEventListener('pointerdown',e=>{e.preventDefault();act.broom=true;bb.class
 for(const ev of['pointerup','pointercancel','pointerleave'])bb.addEventListener(ev,()=>{act.broom=false;bb.classList.remove('on')});
 bs.addEventListener('pointerdown',e=>{e.preventDefault();act.spray=true;bs.classList.add('on')});
 for(const ev of['pointerup','pointercancel','pointerleave'])bs.addEventListener(ev,()=>bs.classList.remove('on'));
-addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if(k===' '){act.broom=true;e.preventDefault()}if(k==='e')act.spray=true;if(k==='Enter'&&!running&&!inIntro)$('goBtn').click()});
+addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if(k===' '){act.broom=true;e.preventDefault()}if(k==='e')act.spray=true;if(k==='Enter'&&!running&&!inIntro&&!bonus)$('goBtn').click()});
 addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;if(k===' ')act.broom=false});
 addEventListener('contextmenu',e=>e.preventDefault());
 
@@ -472,7 +539,7 @@ if(u>1.3&&Math.floor(u*2)%2===0)otext('Tocca per continuare',180,575,22,'#fff',1
 /* ---------- scelta bidello ---------- */
 function showSelect(){running=false;stopMusic();$('stage').classList.add('menu');const card=$('card');card.className='card sel';
 card.innerHTML=`<h2>Scegli il tuo bidello</h2><div class="avs">${JAN.map((j,i)=>`<button class="av" data-i="${i}" aria-pressed="false" aria-label="${j.n}"><canvas width="120" height="120"></canvas><span>${j.n}</span></button>`).join('')}</div><div id="det"></div><button class="go" id="goBtn">Gioca</button>
-<details><summary>Come si gioca</summary><ul><li><b>Joystick</b>: muovi il bidello (o frecce/WASD)</li><li><b>Scopa</b>: raccogli carte e bottigliette e allontani gli alunni (Spazio)</li><li><b>Spray</b>: pulisce la pipì e fa scappare tutti (E). Ricarica al carrello rosso</li><li>Se lo sporco arriva al 100% il Preside ti richiama</li><li>Occhio alle pozzanghere e prendi il caffè!</li></ul></details><p class="cred">Gioco ideato da Gianpaolo Papa · © Tutti i diritti riservati</p>`;
+<details><summary>Come si gioca</summary><ul><li><b>Joystick</b>: muovi il bidello (o frecce/WASD)</li><li><b>Scopa</b>: raccogli carte e bottigliette e allontani gli alunni (Spazio)</li><li><b>Spray</b>: pulisce la pipì e fa scappare tutti (E). Ricarica al carrello rosso</li><li>Se lo sporco arriva al 100% il Preside ti richiama</li><li>Occhio alle pozzanghere e prendi il caffè!</li></ul></details><p class="cred">Gioco ideato da Gianpaolo Papa · © Tutti i diritti riservati · v${VERSION}</p>`;
 card.querySelectorAll('.av').forEach(b=>{face(b.querySelector('canvas').getContext('2d'),JAN[b.dataset.i],120);b.onclick=()=>{S.char=+b.dataset.i;initAudio();sfx('pick');selUpd();if(!running)buildScene()}});
 $('goBtn').onclick=startLevel;selUpd();$('ov').hidden=false;if(!running)buildScene()}
 function selUpd(){const j=JJ();document.querySelectorAll('.av').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===(S.char|0)));
@@ -483,10 +550,10 @@ function boot(d){if(d&&d.level){S={level:d.level,score:d.score|0,best:d.best|0,c
 window.claude?.hot?.snapshot?.(()=>({level:S.level,score:running&&G?G.startScore:S.score,best:S.best,char:S.char|0}));
 $('goBtn').onclick=()=>{initAudio();startIntro()};$('skip').onclick=endIntro;cv.addEventListener('pointerdown',()=>{if(inIntro&&(performance.now()-introT0)>9000)endIntro()});setMute(muted);$('mute').onclick=()=>{initAudio();setMute(!muted);$('mute').blur()};
 if(!T3){$('card').innerHTML='<h2>Ops!</h2><p>La grafica 3D non si è caricata. Controlla la connessione e ricarica la pagina.</p>';layout();return}
+$('verl').textContent='Versione '+VERSION;swInit();
 init3D();menuG();(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{if(!running&&!inIntro)buildScene()});new ResizeObserver(layout).observe($('stage'));requestAnimationFrame(frame)}
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body>
 </html>
