@@ -88,10 +88,10 @@ h1{font:400 26px/1.05 'Luckiest Guy',Impact,sans-serif;margin:0;letter-spacing:.
 .go:focus-visible,.btn:focus-visible{outline:3px solid #1d6fd6;outline-offset:2px}
 .stars{font-size:34px;color:#e8a614;letter-spacing:4px}
 .card.sel{max-width:420px}
-.avs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:6px 0}
+.avs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0}
 .av{background:none;border:3px solid transparent;border-radius:14px;padding:2px;color:var(--ink);font-weight:800;font-size:12px;min-height:44px}
-.av canvas{display:block;width:100%;height:auto;border-radius:50%}
-.av span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;letter-spacing:-.2px}
+.av canvas{display:block;width:100%;max-width:60px;margin:0 auto;height:auto;border-radius:50%}
+.av span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;letter-spacing:0}
 .av[aria-pressed=true]{border-color:var(--acc);background:#d6332a1a}
 .av:focus-visible{outline:3px solid #1d6fd6}
 .pk{min-height:2.8em}
@@ -127,7 +127,8 @@ const JAN=[
 {n:'Denise',perk:'La scheggia: la più veloce della scuola.',smock:'#e0569b',hair:'#3a2414',skin:'#e8b48c',style:'pony',f:1,spd:1.25,broom:.9,spr:5,cloud:1,st:[5,2,3,2]},
 {n:'Gianni',perk:'Scopa gigante: raccoglie tutto in un colpo solo.',smock:'#e07b1f',hair:'#5a3a22',skin:'#d9a37a',style:'bald',beard:1,spd:.95,broom:1.45,spr:4,cloud:1,st:[2,5,2,3]},
 {n:'Manuela',perk:'Regina dello spray: più cariche e nuvola enorme.',smock:'#7c4dd6',hair:'#c8461f',skin:'#f5d5b8',style:'curly',f:1,spd:1,broom:.9,spr:8,cloud:1.35,st:[3,2,5,3]},
-{n:'Gianpaolo',perk:'Scarpe antiscivolo: non cade mai sulla pipì.',smock:'#8a5a2b',hair:'#1b1b1b',skin:'#c88e62',style:'short',glasses:1,spd:.95,broom:1.1,spr:5,cloud:1,noSlip:1,st:[2,3,3,5]}];
+{n:'Gianpaolo',perk:'Scarpe antiscivolo: non cade mai sulla pipì.',smock:'#8a5a2b',hair:'#1b1b1b',skin:'#c88e62',style:'short',glasses:1,spd:.95,broom:1.1,spr:5,cloud:1,noSlip:1,st:[2,3,3,5]},
+{n:'Luca',perk:'Il riflessivo: con gli occhiali vede tutto e spazza velocissimo.',smock:'#2a9d8f',hair:'#6b4a2a',skin:'#f0c8a0',style:'bald',glasses:1,spd:1,broom:1,spr:5,cloud:1,cdm:.55,st:[3,4,3,3]}];
 const JJ=()=>JAN[S.char|0]||JAN[0];
 let G=null,running=false,last=0;
 const keys={},joy={x:0,y:0},act={broom:false,spray:false};
@@ -215,9 +216,9 @@ function puff(x,y,c,n,sp){spawn3(x,y,8,c,Math.min(n,10),sp*.5,3,.6)}
 function pop(x,y,txt,c){G.fx.push({x,y,vx:0,vy:0,life:.9,txt,c})}
 function scare(k,t){if(k.state==='in'){if(k.chair)kidDrop(k);sfx('eek');k.state='flee';k.t=t;S.score+=5;pop(k.x,k.y-22,'+5','#d6332a')}}
 
-function broom(){const p=G.p;if(p.cd>0||p.slip>0)return;if(G.chairs){p.cd=.3;carryAct();return}
+function broom(){const p=G.p;if(p.cd>0||p.slip>0)return;const CDM=JJ().cdm||1;if(G.chairs){p.cd=.3;carryAct();return}
 {const gx=p.x+Math.cos(p.ang)*26,gy=p.y+Math.sin(p.ang)*26;if(G.baskets)for(const bk of G.baskets)if(!bk.up&&Math.hypot(bk.x-gx,bk.y-gy)<46){bk.up=true;S.score+=10;pop(bk.x,bk.y,'Cesto rialzato! +10','#2e9d4f');sfx('ok')}
-if(G.copier&&G.copier.on&&Math.hypot(gx-COPF.x,gy-COPF.y)<55){G.copier.on=false;G.copier.off=6;S.score+=20;pop(COPF.x,COPF.y-10,'Fotocopiatrice spenta! +20','#2e9d4f');sfx('ok');G.tania.state='walk';G.tania.t=rnd(5,7);G.tania.tgt=freePt(12);G.fx.push({x:G.tania.x,y:G.tania.y,vx:0,vy:0,life:1.5,txt:'Eh no!',c:'#e0569b'})}}p.cd=.35;p.sweep=.3;const JB=JJ().broom;sfx('broom');
+if(G.copier&&G.copier.on&&Math.hypot(gx-COPF.x,gy-COPF.y)<55){G.copier.on=false;G.copier.off=6;S.score+=20;pop(COPF.x,COPF.y-10,'Fotocopiatrice spenta! +20','#2e9d4f');sfx('ok');G.tania.state='walk';G.tania.t=rnd(5,7);G.tania.tgt=freePt(12);G.fx.push({x:G.tania.x,y:G.tania.y,vx:0,vy:0,life:1.5,txt:'Eh no!',c:'#e0569b'})}}p.cd=.35*CDM;p.sweep=.3;const JB=JJ().broom;sfx('broom');
 const fx=p.x+Math.cos(p.ang)*26,fy=p.y+Math.sin(p.ang)*26;let got=0;
 G.trash=G.trash.filter(t=>{if(t.kind!=='pipi'&&Math.hypot(t.x-fx,t.y-fy)<38*JB){got++;S.score+=10;pop(t.x,t.y,'+10','#7a4a10');puff(t.x,t.y,'#c9b48a',5,60);killT(t);return false}return true});
 if(got)sfx('pick');for(const k of G.kids)if(Math.hypot(k.x-fx,k.y-fy)<44*JB)scare(k,4);
@@ -595,7 +596,7 @@ $('card').innerHTML=`<h2>Bonus finito!</h2><div class="stars">${'★'.repeat(st)
 $('stage').classList.add('menu');$('card').className='card';$('ov').hidden=false;saveProg();$('goBtn').onclick=startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
 
 /* ---------- versione e aggiornamenti ---------- */
-const VERSION='1.6.0',NEWS='nuovo bonus Il posto fisso: fai alzare Giuseppe dalla scrivania';
+const VERSION='1.6.1',NEWS='nuovo bidello Luca, calvo con gli occhiali e la scopa velocissima';
 function banner(txt,btn,fn){$('updTxt').textContent=txt;const b=$('updBtn');b.hidden=!btn;if(btn){b.textContent=btn;b.onclick=fn}$('upd').hidden=false}
 function swInit(){$('updX').onclick=()=>{$('upd').hidden=true};
 try{const prev=localStorage.getItem('bidello-ver');if(prev&&prev!==VERSION){banner('Aggiornato alla versione '+VERSION+'! Novità: '+NEWS+'.');setTimeout(()=>{$('upd').hidden=true},9000)}localStorage.setItem('bidello-ver',VERSION)}catch(e){}
@@ -799,7 +800,7 @@ drawTrash({kind:(i+j)%2?'bottiglia':'carta',x:sx+dd*95,y:sy-170*dd+310*dd*dd,rot
 for(let i=0;i<4;i++){cx.save();cx.translate(kx(i,u),268+i*68);cx.scale(2,2);person(0,0,0,KC[i][0],KC[i][1],KC[i][2],u*14+i,false);cx.restore()}
 cue('e1',t,3.4,()=>sfx('eek'));for(let i=0;i<5;i++)cue('pl'+i,t,3.7+i*.5,()=>sfx('plic'));cue('e2',t,4.6,()=>sfx('eek'));
 cap('Gli alunni incivili attaccano!',u-.3)}
-else if(t<9.5){const u=t-6;rays('#f2a33a','#ffd23f',u);const P=[[70,220],[180,190],[290,220],[118,380],[242,380]];
+else if(t<9.5){const u=t-6;rays('#f2a33a','#ffd23f',u);const P=[[70,215],[180,190],[290,215],[70,380],[180,400],[290,380]];
 JAN.forEach((j,i)=>{const a=.15+i*.45,sc=bounce(u-a);cue('f'+i,t,6+a,()=>sfx('broom'));if(sc<=0)return;const z=92*sc;cx.save();cx.translate(P[i][0]-z/2,P[i][1]-z/2);
 cx.fillStyle='#1f1a10';cx.beginPath();cx.arc(z/2,z/2+3,z/2+4,0,7);cx.fill();face(cx,j,z);cx.restore();otext(j.n,P[i][0],P[i][1]+64,20,'#fff',sc)});
 cap('Ma i bidelli non si arrendono!',u-.4)}
