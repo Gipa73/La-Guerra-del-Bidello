@@ -16,6 +16,7 @@ Dopo la prima apertura funziona anche senza internet.
 
 ## Versioni
 
+- **1.3.2** – pavimenti più scuri e cerchio rosso lampeggiante sotto i rifiuti da pulire
 - **1.3.1** – tolta la prova dei livelli dalla scelta del bidello
 - **1.3.0** – nuovo livello Raccolta differenziata: butta carta, plastica e alluminio e umido nel bidone giusto
 - **1.2.1** – puoi provare subito ogni livello dalla schermata di scelta del bidello

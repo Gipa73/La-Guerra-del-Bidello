@@ -1,4 +1,4 @@
-const VERSION='1.3.1',CACHE='bidello-'+VERSION;
+const VERSION='1.3.2',CACHE='bidello-'+VERSION;
 const FILES=['./','./index.html','./three.min.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(u=>new Request(u,{cache:'reload'})))))});
 self.addEventListener('message',e=>{if(e.data==='skip')self.skipWaiting()});
