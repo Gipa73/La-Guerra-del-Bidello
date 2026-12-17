@@ -92,6 +92,7 @@ h1{font:400 26px/1.05 'Luckiest Guy',Impact,sans-serif;margin:0;letter-spacing:.
 .av{background:none;border:3px solid transparent;border-radius:14px;padding:2px;color:var(--ink);font-weight:800;font-size:12px;min-height:44px}
 .av canvas{display:block;width:100%;max-width:56px;margin:0 auto;height:auto;border-radius:50%}
 .av span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;letter-spacing:-.4px}
+.av.strike{opacity:.9}.av .stk{display:block;color:#d6332a;font-weight:800;font-size:8.5px;letter-spacing:0;white-space:nowrap;overflow:visible;text-overflow:clip;margin:0 -6px}
 .av[aria-pressed=true]{border-color:var(--acc);background:#d6332a1a}
 .av:focus-visible{outline:3px solid #1d6fd6}
 .pk{min-height:2.8em}
@@ -137,7 +138,8 @@ const JAN=[
 {n:'Teresa',perk:'Esperienza da vendere: parte sempre di corsa, come dopo un caffè.',smock:'#5dade2',hair:'#f2f2f2',skin:'#f5d5b8',style:'bob',f:1,spd:1,broom:1,spr:5,cloud:1,startFast:8,st:[4,3,3,2]},
 {n:'Franca',perk:'Energia contagiosa: ogni 6 rifiuti raccolti le parte uno scatto di velocità.',smock:'#2c3e8f',hair:'#e8641f',skin:'#f5d0b0',style:'longcurly',f:1,spd:1,broom:1,spr:5,cloud:1,combo:6,st:[4,3,3,3]},
 {n:'Patrizia',perk:'Mani d\'oro: pulisce anche la pipì con la scopa, senza spray.',smock:'#8e5a9e',hair:'#7a4a2a',skin:'#efc6a0',style:'medium',glasses:1,f:1,spd:1,broom:1,spr:5,cloud:1,mop:1,st:[3,3,4,3]},
-{n:'Rossana',perk:'Passo felpato: quando c\'è lei in giro gli alunni rallentano.',smock:'#4b6cb7',hair:'#141414',skin:'#fbe3d0',style:'bob',f:1,spd:1.05,broom:1,spr:5,cloud:1,kidSlow:.8,st:[4,3,3,3]}];
+{n:'Rossana',perk:'Passo felpato: quando c\'è lei in giro gli alunni rallentano.',smock:'#4b6cb7',hair:'#141414',skin:'#fbe3d0',style:'bob',f:1,spd:1.05,broom:1,spr:5,cloud:1,kidSlow:.8,st:[4,3,3,3]},
+{n:'Stefano',perk:'È in sciopero: oggi non si lavora!',smock:'#555555',hair:'#141414',skin:'#e8b48c',style:'quiff',glasses:1,strike:1,spd:1,broom:1,spr:5,cloud:1,st:[0,0,0,0]}];
 const JJ=()=>JAN[S.char|0]||JAN[0];
 let G=null,running=false,last=0;
 const keys={},joy={x:0,y:0},act={broom:false,spray:false};
@@ -338,7 +340,8 @@ mk('sph',o.f?'#c0392b':'#5a2a10',.9,1,3,o.beard?10.6:8.7,-4.8,0,h);
 for(const s of[-1,1])mk('sph','#ff8a8a',1.6,1.2,1.6,7.4,-2.4,s*5.8,h);
 const hc=o.hair||'#3a2414',st=o.style||'short';
 if(st==='medium'){mk('sph',hc,4.6,8.5,8.7,-6,-3.5,0,h);for(const s of[-1,1])mk('sph',hc,2.5,6.5,2.5,-1,-3.5,s*8.5,h)}
-if(st==='short'||st==='pony'||st==='long'||st==='bob'||st==='medium'){const c=mk('cap',hc,1,1,1,0,0,0,h);c.rotation.z=.42}
+if(st==='quiff'){const q=mk('sph',hc,5.5,3.6,6.5,5,9.4,0,h);q.rotation.z=-.5}
+if(st==='short'||st==='pony'||st==='long'||st==='bob'||st==='medium'||st==='quiff'){const c=mk('cap',hc,1,1,1,0,0,0,h);c.rotation.z=.42}
 if(st==='long'||st==='longcurly'){mk('sph',hc,4.5,11,8.6,-6.5,-6,0,h);for(const s of[-1,1])mk('sph',hc,2.6,8,2.6,-1,-5,s*8.4,h)}
 if(st==='bob'){mk('sph',hc,9.4,7,9.9,-2.6,-2,0,h);mk('sph',hc,2.4,2,7,7.6,5.6,0,h)}
 if(st==='tonsure'){const tr=new T3.Mesh(GEO.ton||(GEO.ton=new T3.TorusGeometry(8.9,2.4,8,24,Math.PI*1.3)),M(hc));tr.rotation.z=Math.PI*.35;tr.rotation.x=Math.PI/2;tr.position.y=-.5;h.add(tr)}
@@ -616,7 +619,7 @@ $('card').innerHTML=`<h2>Bonus finito!</h2><div class="stars">${'★'.repeat(st)
 $('stage').classList.add('menu');$('card').className='card';$('ov').hidden=false;saveProg();$('goBtn').onclick=startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
 
 /* ---------- versione e aggiornamenti ---------- */
-const VERSION='1.7.5',NEWS='due nuove bidelle: Patrizia e Rossana';
+const VERSION='1.7.6',NEWS='arriva Stefano… ma è in sciopero!';
 function banner(txt,btn,fn){$('updTxt').textContent=txt;const b=$('updBtn');b.hidden=!btn;if(btn){b.textContent=btn;b.onclick=fn}$('upd').hidden=false}
 function swInit(){$('updX').onclick=()=>{$('upd').hidden=true};
 try{const prev=localStorage.getItem('bidello-ver');if(prev&&prev!==VERSION){banner('Aggiornato alla versione '+VERSION+'! Novità: '+NEWS+'.');setTimeout(()=>{$('upd').hidden=true},9000)}localStorage.setItem('bidello-ver',VERSION)}catch(e){}
@@ -788,9 +791,10 @@ if(j.style==='medium'){c.fillStyle=j.hair;c.beginPath();c.ellipse(50,56,31,31,0,
 if(j.style==='long'||j.style==='longcurly'){c.fillStyle=j.hair;c.beginPath();c.ellipse(50,62,32,40,0,0,7);c.fill()}if(j.style==='bob'){c.fillStyle=j.hair;c.beginPath();c.ellipse(50,50,31,28,0,0,7);c.fill()}
 c.fillStyle=j.skin;c.fillRect(43,64,14,16);c.beginPath();c.arc(24,48,6,0,7);c.arc(76,48,6,0,7);c.fill();c.beginPath();c.arc(50,46,26,0,7);c.fill();
 c.fillStyle=j.hair;
-if(j.style==='short'||j.style==='pony'||j.style==='long'||j.style==='bob'||j.style==='medium'){c.beginPath();c.arc(50,42,27,Math.PI,0);c.fill();c.fillRect(23,38,6,13);c.fillRect(71,38,6,13);c.fillStyle=j.skin;c.beginPath();c.ellipse(50,44,22,7,0,Math.PI,0);c.fill();c.fillStyle=j.hair}
+if(j.style==='short'||j.style==='pony'||j.style==='long'||j.style==='bob'||j.style==='medium'||j.style==='quiff'){c.beginPath();c.arc(50,42,27,Math.PI,0);c.fill();c.fillRect(23,38,6,13);c.fillRect(71,38,6,13);c.fillStyle=j.skin;c.beginPath();c.ellipse(50,44,22,7,0,Math.PI,0);c.fill();c.fillStyle=j.hair}
 if(j.style==='pony'){c.beginPath();c.ellipse(80,34,8,15,.5,0,7);c.fill();c.fillStyle='#ffd23f';c.fillRect(73,24,6,5)}
 if(j.style==='bob'){c.beginPath();c.ellipse(50,29,23,9,0,0,7);c.fill()}
+if(j.style==='quiff'){c.beginPath();c.ellipse(57,18,17,8,-.35,0,7);c.fill()}
 if(j.style==='tonsure'){c.beginPath();c.ellipse(25,43,6.5,12,0,0,7);c.ellipse(75,43,6.5,12,0,0,7);c.fill();c.fillStyle='#fff9';c.beginPath();c.ellipse(42,28,7,4,-.4,0,7);c.fill();c.fillStyle=j.hair}
 if(j.style==='bald'){c.beginPath();c.arc(25,45,6,0,7);c.arc(75,45,6,0,7);c.fill();c.fillStyle='#fff9';c.beginPath();c.ellipse(41,29,7,4,-.4,0,7);c.fill()}
 if(j.style==='curly'||j.style==='longcurly'){for(let a=Math.PI*.95;a<Math.PI*2.06;a+=.32){c.beginPath();c.arc(50+Math.cos(a)*26,43+Math.sin(a)*24,9,0,7);c.fill()}c.beginPath();c.arc(24,52,8,0,7);c.arc(76,52,8,0,7);c.fill()}
@@ -803,6 +807,7 @@ c.fillStyle='#0002';c.beginPath();c.arc(50,54,3.5,0,7);c.fill();c.fillStyle='#ff
 if(j.must){c.fillStyle=j.hair;c.beginPath();c.ellipse(44,60,7,3.5,.2,0,7);c.ellipse(56,60,7,3.5,-.2,0,7);c.fill()}
 c.strokeStyle=j.f?'#c0392b':'#5a2a10';c.lineWidth=3;c.beginPath();c.arc(50,61,8,.15*Math.PI,.85*Math.PI);c.stroke();c.restore()}
 
+function strikeBand(c,size){c.save();c.scale(size/100,size/100);c.beginPath();c.arc(50,50,50,0,7);c.clip();c.translate(50,58);c.rotate(-.45);c.fillStyle='#d6332a';c.fillRect(-70,-9,140,18);c.fillStyle='#fff';c.font='800 11px Nunito,sans-serif';c.textAlign='center';c.fillText('SCIOPERO',0,4);c.restore()}
 /* ---------- intro cartone ---------- */
 let inIntro=false,introT0=0;const fired=new Set();
 function cue(id,t,at,fn){if(t>=at&&!fired.has(id)){fired.add(id);fn()}}
@@ -836,9 +841,9 @@ drawTrash({kind:(i+j)%2?'bottiglia':'carta',x:sx+dd*95,y:sy-170*dd+310*dd*dd,rot
 for(let i=0;i<4;i++){cx.save();cx.translate(kx(i,u),268+i*68);cx.scale(2,2);person(0,0,0,KC[i][0],KC[i][1],KC[i][2],u*14+i,false);cx.restore()}
 cue('e1',t,3.4,()=>sfx('eek'));for(let i=0;i<5;i++)cue('pl'+i,t,3.7+i*.5,()=>sfx('plic'));cue('e2',t,4.6,()=>sfx('eek'));
 cap('Gli alunni incivili attaccano!',u-.3)}
-else if(t<9.5){const u=t-6;rays('#f2a33a','#ffd23f',u);const P=[[44,180],[112,168],[180,180],[248,168],[316,180],[44,305],[112,293],[180,305],[248,293],[316,305],[44,430],[112,418],[180,430],[248,418],[316,430]];
-JAN.forEach((j,i)=>{const a=.15+i*.16,sc=bounce(u-a);cue('f'+i,t,6+a,()=>sfx('broom'));if(sc<=0)return;const z=60*sc;cx.save();cx.translate(P[i][0]-z/2,P[i][1]-z/2);
-cx.fillStyle='#1f1a10';cx.beginPath();cx.arc(z/2,z/2+3,z/2+4,0,7);cx.fill();face(cx,j,z);cx.restore();otext(j.n,P[i][0],P[i][1]+46,14,'#fff',sc)});
+else if(t<9.5){const u=t-6;rays('#f2a33a','#ffd23f',u);const P=[[60,165],[140,153],[220,165],[300,153],[60,272],[140,260],[220,272],[300,260],[60,379],[140,367],[220,379],[300,367],[60,486],[140,474],[220,486],[300,474]];
+JAN.forEach((j,i)=>{const a=.15+i*.15,sc=bounce(u-a);cue('f'+i,t,6+a,()=>sfx('broom'));if(sc<=0)return;const z=54*sc;cx.save();cx.translate(P[i][0]-z/2,P[i][1]-z/2);
+cx.fillStyle='#1f1a10';cx.beginPath();cx.arc(z/2,z/2+3,z/2+4,0,7);cx.fill();face(cx,j,z);cx.restore();otext(j.n,P[i][0],P[i][1]+42,13,'#fff',sc);if(j.strike)otext('IN SCIOPERO',P[i][0],P[i][1]-34,11,'#ff3b30',sc)});
 cap('Ma i bidelli non si arrendono!',u-.4)}
 else{const u=t-9.5;rays('#c0392b','#d6532a',u);cue('b2',t,9.55,()=>sfx('bell'));
 otext('LA GUERRA',180,250,54,'#ffd23f',bounce(u));otext('DEL BIDELLO',180,320,50,'#fff',bounce(u-.3));
@@ -850,9 +855,9 @@ if(u>1.3&&Math.floor(u*2)%2===0)otext('Tocca per continuare',180,575,22,'#fff',1
 
 /* ---------- scelta bidello ---------- */
 function showSelect(){running=false;stopMusic();$('stage').classList.add('menu');const card=$('card');card.className='card sel';
-card.innerHTML=`<h2>Scegli il tuo bidello</h2><div class="avs">${JAN.map((j,i)=>`<button class="av" data-i="${i}" aria-pressed="false" aria-label="${j.n}"><canvas width="120" height="120"></canvas><span>${j.n}</span></button>`).join('')}</div><div id="det"></div><button class="go" id="goBtn">Gioca</button><br><button class="go2" id="restart" hidden>Ricomincia dal livello 1</button>${adm.on?'<br><button class="go2" id="admBtn">Pannello admin</button>':''}
+card.innerHTML=`<h2>Scegli il tuo bidello</h2><div class="avs">${JAN.map((j,i)=>`<button class="av${j.strike?' strike':''}" data-i="${i}" aria-pressed="false" aria-label="${j.n}${j.strike?', in sciopero':''}"><canvas width="120" height="120"></canvas><span>${j.n}</span>${j.strike?'<span class="stk">IN SCIOPERO</span>':''}</button>`).join('')}</div><div id="det"></div><button class="go" id="goBtn">Gioca</button><br><button class="go2" id="restart" hidden>Ricomincia dal livello 1</button>${adm.on?'<br><button class="go2" id="admBtn">Pannello admin</button>':''}
 <details><summary>Come si gioca</summary><ul><li><b>Joystick</b>: muovi il bidello (o frecce/WASD)</li><li><b>Scopa</b>: raccogli carte e bottigliette e allontani gli alunni (Spazio)</li><li><b>Spray</b>: pulisce la pipì e fa scappare tutti (E). Ricarica al carrello rosso</li><li>Se lo sporco arriva al 100% il Preside ti richiama</li><li>Occhio alle pozzanghere e prendi il caffè!</li><li><b>Il posto fisso</b> (bonus): guarda cosa fa Giuseppe e scegli lo stuzzico giusto. Giornale: Spruzzo. Dorme: Chiama. Caffè: Solletico</li><li><b>Palestra</b>: raccogli i palloni camminandoci sopra e riportali in un cesto, rialza con la scopa i cesti rovesciati</li><li><b>Copisteria</b>: pulisci i fogli e le cartacce di Angelo (che intanto canta e fischia), spegni la fotocopiatrice con la scopa e usa lo spray se esagera</li><li><b>Aula Magna</b>: con Prendi/Posa metti le sedie come nello schema, spruzza i dispettosi e schiaccia i topolini camminandoci sopra</li><li><b>Differenziata</b>: tocca il bidone giusto per il rifiuto nel riquadro</li><li><b>Ingresso</b>: ferma con la scopa chi ha il cartellino rosso e corri al telefono quando squilla</li></ul></details><p class="cred">Gioco ideato da Gianpaolo Papa · © Tutti i diritti riservati · <span id="verTap" style="cursor:pointer;padding:6px 2px">v${VERSION}</span></p>`;
-card.querySelectorAll('.av').forEach(b=>{face(b.querySelector('canvas').getContext('2d'),JAN[b.dataset.i],120);b.onclick=()=>{S.char=+b.dataset.i;saveProg();initAudio();sfx('pick');selUpd();if(!running)buildScene()}});
+card.querySelectorAll('.av').forEach(b=>{const jx=JAN[b.dataset.i],cg=b.querySelector('canvas').getContext('2d');face(cg,jx,120);if(jx.strike)strikeBand(cg,120);b.onclick=()=>{if(jx.strike){initAudio();sfx('buzz');$('det').innerHTML='<p class="pk"><b>Stefano</b> è <b style="color:#d6332a">in sciopero</b>: oggi non si lavora! Scegli un altro bidello.</p>';return}S.char=+b.dataset.i;saveProg();initAudio();sfx('pick');selUpd();if(!running)buildScene()}});
 $('goBtn').onclick=startLevel;$('verTap').onclick=verTap;if($('admBtn'))$('admBtn').onclick=showAdmin;$('restart').onclick=()=>{S.level=1;S.score=0;saveProg();selUpd()};selUpd();$('ov').hidden=false;if(!running)buildScene()}
 function selUpd(){const j=JJ();document.querySelectorAll('.av').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===(S.char|0)));
 $('det').innerHTML=`<p class="pk"><b>${j.n}</b>: ${j.perk}</p>`+['Velocità','Scopa','Spray','Equilibrio'].map((l,k)=>`<div class="st"><span>${l}</span><span class="bar">${[1,2,3,4,5].map(v=>`<i class="${v<=j.st[k]?'on':''}"></i>`).join('')}</span></div>`).join('');

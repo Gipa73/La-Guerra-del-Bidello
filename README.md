@@ -16,6 +16,7 @@ Dopo la prima apertura funziona anche senza internet.
 
 ## Versioni
 
+- **1.7.6** – arriva Stefano… ma è in sciopero e non si può scegliere
 - **1.7.5** – due nuove bidelle: Patrizia e Rossana
 - **1.7.4** – piccoli miglioramenti
 - **1.7.3** – tre porte da cui entrano gli alunni, niente più vittorie restando davanti alla porta
