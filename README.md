@@ -2,7 +2,7 @@
 
 Gioco ideato da **Gianpaolo Papa** · © Tutti i diritti riservati.
 
-Un gioco arcade in 3D per telefono: scegli uno dei quindici bidelli (Giovanni, Denise, Gianni, Manuela, Gianpaolo, Luca, Tania, Diana, Roberta, Giuseppe, Laura, Teresa, Franca, Patrizia, Rossana), pulisci aule, bagni e laboratorio di informatica e difenditi dagli alunni incivili con scopa e spray. Nel laboratorio ti aiuta il tecnico Marco. All'ingresso devi rispondere al telefono e fermare chi entra senza permesso. Dopo l'ingresso c'è la **raccolta differenziata**: butta ogni rifiuto nel bidone giusto. Poi in **Aula Magna** sistemi le sedie per la conferenza, in **Palestra** rimetti i palloni nei cesti e in **Copisteria** rimedi ai pasticci di Angelo, che intanto canta e fischia. Poi il bonus **Il posto fisso**: fai alzare Giuseppe dalla sua scrivania. Chiude la giornata la **Segreteria**, dove Nicole ti manda a consegnare le circolari. Dopo il laboratorio c'è il **livello bonus**: il bidello infuriato lancia bottigliette d'acqua agli alunni che scappano nel corridoio.
+Un gioco arcade in 3D per telefono: scegli uno dei quindici bidelli (Giovanni, Denise, Gianni, Manuela, Gianpaolo, Luca, Tania, Diana, Roberta, Giuseppe, Laura, Teresa, Franca, Patrizia, Rossana), pulisci aule, bagni e laboratorio di informatica e difenditi dagli alunni incivili con scopa e spray. Nel laboratorio ti aiuta il tecnico Marco. All'ingresso devi rispondere al telefono e fermare chi entra senza permesso. Dopo l'ingresso c'è la **raccolta differenziata**: butta ogni rifiuto nel bidone giusto. Poi in **Aula Magna** sistemi le sedie per la conferenza, in **Palestra** rimetti i palloni nei cesti e in **Copisteria** rimedi ai pasticci di Angelo, che intanto canta e fischia. Poi il bonus **Il posto fisso**: fai alzare Giuseppe dalla sua scrivania. Chiude la giornata la **Segreteria**, dove Nicole ti manda a consegnare le circolari mentre il tecnico Rolando ti mette i bastoni tra le ruote. Dopo il laboratorio c'è il **livello bonus**: il bidello infuriato lancia bottigliette d'acqua agli alunni che scappano nel corridoio.
 
 ## Gioca
 
@@ -16,6 +16,7 @@ Dopo la prima apertura funziona anche senza internet.
 
 ## Versioni
 
+- **1.8.1** – in Segreteria arriva Rolando, l'assistente tecnico che ripara i PC e dà fastidio
 - **1.8.0** – nuova scena finale in Segreteria: l'assistente amministrativa Nicole ti manda a consegnare le circolari nelle aule
 - **1.7.6** – arriva Stefano… ma è in sciopero e non si può scegliere
 - **1.7.5** – due nuove bidelle: Patrizia e Rossana
