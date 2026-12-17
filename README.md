@@ -16,6 +16,7 @@ Dopo la prima apertura funziona anche senza internet.
 
 ## Versioni
 
+- **1.7.4** – piccoli miglioramenti
 - **1.7.3** – tre porte da cui entrano gli alunni, niente più vittorie restando davanti alla porta
 - **1.7.2** – tre nuove bidelle: Laura, Teresa e Franca
 - **1.7.1** – Gianni con capelli neri corti e occhiali; in copisteria arriva Angelo, che canta e fischia
