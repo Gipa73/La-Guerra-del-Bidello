@@ -2,7 +2,7 @@
 
 Gioco ideato da **Gianpaolo Papa** · © Tutti i diritti riservati.
 
-Un gioco arcade in 3D per telefono: scegli uno dei tredici bidelli (Giovanni, Denise, Gianni, Manuela, Gianpaolo, Luca, Tania, Diana, Roberta, Giuseppe, Laura, Teresa, Franca), pulisci aule, bagni e laboratorio di informatica e difenditi dagli alunni incivili con scopa e spray. Nel laboratorio ti aiuta il tecnico Marco. All'ingresso devi rispondere al telefono e fermare chi entra senza permesso. Dopo l'ingresso c'è la **raccolta differenziata**: butta ogni rifiuto nel bidone giusto. Poi in **Aula Magna** sistemi le sedie per la conferenza, in **Palestra** rimetti i palloni nei cesti e in **Copisteria** rimedi ai pasticci di Angelo, che intanto canta e fischia. Chiude il giro il bonus **Il posto fisso**: fai alzare Giuseppe dalla sua scrivania. Dopo il laboratorio c'è il **livello bonus**: il bidello infuriato lancia bottigliette d'acqua agli alunni che scappano nel corridoio.
+Un gioco arcade in 3D per telefono: scegli uno dei quindici bidelli (Giovanni, Denise, Gianni, Manuela, Gianpaolo, Luca, Tania, Diana, Roberta, Giuseppe, Laura, Teresa, Franca, Patrizia, Rossana), pulisci aule, bagni e laboratorio di informatica e difenditi dagli alunni incivili con scopa e spray. Nel laboratorio ti aiuta il tecnico Marco. All'ingresso devi rispondere al telefono e fermare chi entra senza permesso. Dopo l'ingresso c'è la **raccolta differenziata**: butta ogni rifiuto nel bidone giusto. Poi in **Aula Magna** sistemi le sedie per la conferenza, in **Palestra** rimetti i palloni nei cesti e in **Copisteria** rimedi ai pasticci di Angelo, che intanto canta e fischia. Chiude il giro il bonus **Il posto fisso**: fai alzare Giuseppe dalla sua scrivania. Dopo il laboratorio c'è il **livello bonus**: il bidello infuriato lancia bottigliette d'acqua agli alunni che scappano nel corridoio.
 
 ## Gioca
 
@@ -16,6 +16,7 @@ Dopo la prima apertura funziona anche senza internet.
 
 ## Versioni
 
+- **1.7.5** – due nuove bidelle: Patrizia e Rossana
 - **1.7.4** – piccoli miglioramenti
 - **1.7.3** – tre porte da cui entrano gli alunni, niente più vittorie restando davanti alla porta
 - **1.7.2** – tre nuove bidelle: Laura, Teresa e Franca
