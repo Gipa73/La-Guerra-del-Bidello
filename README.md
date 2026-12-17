@@ -2,7 +2,7 @@
 
 Gioco ideato da **Gianpaolo Papa** · © Tutti i diritti riservati.
 
-Un gioco arcade in 3D per telefono: scegli uno dei dieci bidelli (Giovanni, Denise, Gianni, Manuela, Gianpaolo, Luca, Tania, Diana, Roberta, Giuseppe), pulisci aule, bagni e laboratorio di informatica e difenditi dagli alunni incivili con scopa e spray. Nel laboratorio ti aiuta il tecnico Marco. All'ingresso devi rispondere al telefono e fermare chi entra senza permesso. Dopo l'ingresso c'è la **raccolta differenziata**: butta ogni rifiuto nel bidone giusto. Poi in **Aula Magna** sistemi le sedie per la conferenza, in **Palestra** rimetti i palloni nei cesti e in **Copisteria** rimedi ai pasticci dell'assistente Tania. Chiude il giro il bonus **Il posto fisso**: fai alzare Giuseppe dalla sua scrivania. Dopo il laboratorio c'è il **livello bonus**: il bidello infuriato lancia bottigliette d'acqua agli alunni che scappano nel corridoio.
+Un gioco arcade in 3D per telefono: scegli uno dei dieci bidelli (Giovanni, Denise, Gianni, Manuela, Gianpaolo, Luca, Tania, Diana, Roberta, Giuseppe), pulisci aule, bagni e laboratorio di informatica e difenditi dagli alunni incivili con scopa e spray. Nel laboratorio ti aiuta il tecnico Marco. All'ingresso devi rispondere al telefono e fermare chi entra senza permesso. Dopo l'ingresso c'è la **raccolta differenziata**: butta ogni rifiuto nel bidone giusto. Poi in **Aula Magna** sistemi le sedie per la conferenza, in **Palestra** rimetti i palloni nei cesti e in **Copisteria** rimedi ai pasticci di Angelo, che intanto canta e fischia. Chiude il giro il bonus **Il posto fisso**: fai alzare Giuseppe dalla sua scrivania. Dopo il laboratorio c'è il **livello bonus**: il bidello infuriato lancia bottigliette d'acqua agli alunni che scappano nel corridoio.
 
 ## Gioca
 
@@ -16,6 +16,7 @@ Dopo la prima apertura funziona anche senza internet.
 
 ## Versioni
 
+- **1.7.1** – Gianni con capelli neri corti e occhiali; in copisteria arriva Angelo, che canta e fischia
 - **1.7.0** – quattro nuovi bidelli: Tania, Diana, Roberta e Giuseppe
 - **1.6.1** – nuovo bidello Luca, calvo con gli occhiali e la scopa velocissima
 - **1.6.0** – nuovo bonus Il posto fisso: stuzzica Giuseppe finché non si alza dalla scrivania
