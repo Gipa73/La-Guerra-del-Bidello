@@ -66,6 +66,7 @@ h1{font:400 26px/1.05 'Luckiest Guy',Impact,sans-serif;margin:0;letter-spacing:.
 #bSpray{background:#1d8fd6;width:76px;height:76px;margin-bottom:24px}
 </style>
 <button id="skip" hidden>Salta</button>
+<div id="fissoPad"><button class="sb" id="f0" style="background:#b5651d">Solletico</button><button class="sb" id="f1" style="background:#1d8fd6">Spruzzo</button><button class="sb" id="f2" style="background:#2e9d4f">Chiama</button></div>
 <div id="sortPad"><button class="sb" id="s0" style="background:#1d6fd6">Carta</button><button class="sb" id="s1" style="background:#e8b31b;color:#1f1a10">Plastica e alluminio</button><button class="sb" id="s2" style="background:#7a4a1e">Umido</button></div>
 <div id="pad">
 <div id="joy" aria-label="Joystick"><div id="knob"></div></div>
@@ -73,8 +74,8 @@ h1{font:400 26px/1.05 'Luckiest Guy',Impact,sans-serif;margin:0;letter-spacing:.
 </div>
 <style>
 .ov{position:absolute;inset:0;display:grid;place-items:safe center;padding:12px;overflow-y:auto;z-index:5;background:#0003}
-#stage:has(.ov:not([hidden])) #pad,#stage.menu #pad,#stage.diffm #pad{display:none}
-#sortPad{position:absolute;left:8px;right:8px;bottom:10px;display:none;gap:8px}#stage.diffm #sortPad{display:flex}#stage:has(.ov:not([hidden])) #sortPad{display:none}
+#stage:has(.ov:not([hidden])) #pad,#stage.menu #pad,#stage.diffm #pad,#stage.fissom #pad{display:none}
+#sortPad{position:absolute;left:8px;right:8px;bottom:10px;display:none;gap:8px}#stage.diffm #sortPad{display:flex}#stage:has(.ov:not([hidden])) #sortPad,#stage:has(.ov:not([hidden])) #fissoPad{display:none}#fissoPad{position:absolute;left:8px;right:8px;bottom:10px;display:none;gap:8px}#stage.fissom #fissoPad{display:flex}
 .sb{flex:1;min-height:66px;border:3px solid #1f1a10;border-radius:16px;color:#fff;font:400 17px 'Luckiest Guy',Impact,sans-serif;box-shadow:0 5px 0 #0006;line-height:1.05;padding:4px;touch-action:none}.sb:active{transform:translateY(3px);box-shadow:0 2px 0 #0006}.sb:focus-visible{outline:3px solid #fff}
 #skip{position:absolute;top:10px;right:10px;z-index:6;min-height:44px;padding:0 16px;border:3px solid #1f1a10;border-radius:12px;background:#fff6dc;color:#1f1a10;font:400 18px "Luckiest Guy",Impact,sans-serif;box-shadow:0 3px 0 #0006}
 #skip[hidden]{display:none}
@@ -264,9 +265,9 @@ function hud(){$('time').textContent='⏱ '+Math.max(0,Math.ceil(G.time));$('sco
 
 function end(win){running=false;stopMusic();sfx(win?'bell':'lose');act.broom=false;S.best=Math.max(S.best,S.score);const card=$('card');
 if(win){const st=G.dirt<20?3:G.dirt<50?2:1,bonus=st*50;S.score+=bonus;S.best=Math.max(S.best,S.score);
-card.innerHTML=`<h2>Driiin! Campanella!</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${levelName(S.level)} pulita al ${100-Math.round(G.dirt)}%</p><p>Bonus pulizia: +${bonus}<br>Punti: <b>${S.score}</b> · Record: ${S.best}</p>${isLab(S.level)?'<p><b>Livello bonus sbloccato!</b> Gli alunni hanno fatto infuriare il bidello: colpiscili con le bottigliette mentre scappano!</p>':isIng(S.level)?'<p><b>Livello speciale: Raccolta differenziata!</b> Butta ogni rifiuto nel bidone giusto.</p>':`<p>Prossimo: <b>${levelName(S.level+1)}</b>${isLab(S.level+1)?' con il tecnico Marco!':''}</p>`}<button class="go" id="goBtn">${isLab(S.level)?'Livello bonus!':isIng(S.level)?'Differenziata!':'Prossimo livello'}</button><br><button class="go2" id="chBtn">Cambia bidello</button>`;S.level++}
+card.innerHTML=`<h2>Driiin! Campanella!</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${levelName(S.level)} pulita al ${100-Math.round(G.dirt)}%</p><p>Bonus pulizia: +${bonus}<br>Punti: <b>${S.score}</b> · Record: ${S.best}</p>${isLab(S.level)?'<p><b>Livello bonus sbloccato!</b> Gli alunni hanno fatto infuriare il bidello: colpiscili con le bottigliette mentre scappano!</p>':isIng(S.level)?'<p><b>Livello speciale: Raccolta differenziata!</b> Butta ogni rifiuto nel bidone giusto.</p>':isCopy(S.level)?'<p><b>Bonus: il posto fisso!</b> Giuseppe non si alza dalla scrivania: stuzzicalo finché non si muove.</p>':`<p>Prossimo: <b>${levelName(S.level+1)}</b>${isLab(S.level+1)?' con il tecnico Marco!':''}</p>`}<button class="go" id="goBtn">${isLab(S.level)?'Livello bonus!':isIng(S.level)?'Differenziata!':isCopy(S.level)?'Il posto fisso!':'Prossimo livello'}</button><br><button class="go2" id="chBtn">Cambia bidello</button>`;S.level++}
 else{S.score=G.startScore;card.innerHTML=`<h2>Il Preside ti chiama!</h2><p>${G.chairs?'La conferenza non può iniziare: troppe sedie fuori posto!</p><p>Ricordati: prendi le sedie e mettile come nello schema in alto. Spruzza lo spray sui ragazzi dispettosi.</p>':G.vis?'Troppi guai all\'ingresso: intrusi entrati e chiamate perse.</p><p>Ricordati: ferma con la scopa chi ha il cartellino rosso e corri al telefono quando squilla.</p>':`Lo sporco ha raggiunto il 100% in ${levelName(S.level)}.</p><p>Ricordati: la scopa per le carte, lo spray per la pipì.</p>`}<p>Record: ${S.best}</p><button class="go" id="goBtn">Riprova</button><br><button class="go2" id="chBtn">Cambia bidello</button>`}
-$('stage').classList.add('menu');$('card').className='card';saveProg();$('ov').hidden=false;$('goBtn').onclick=(win&&isLab(S.level-1))?startBonus:(win&&isIng(S.level-1))?startDiff:startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
+$('stage').classList.add('menu');$('card').className='card';saveProg();$('ov').hidden=false;$('goBtn').onclick=(win&&isLab(S.level-1))?startBonus:(win&&isIng(S.level-1))?startDiff:(win&&isCopy(S.level-1))?startFisso:startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
 
 /* ---------- disegno 2D (intro) ---------- */
 function drawTrash(t){cx.save();cx.translate(t.x,t.y);cx.rotate(t.rot);
@@ -454,7 +455,7 @@ if(G.phone&&G.phone.state==='ring'){const bx=mw+20,bw=VW-bx-8,rem=Math.max(0,1-G
 if(G.time<10){cx.fillStyle='#d6332a22';cx.fillRect(0,0,VW,VH)}}
 let lastF=0;
 function frame(ts){const dt=Math.min(.05,(ts-(lastF||ts))/1000);lastF=ts;
-if(!inIntro&&renderer){if(bonus){updBonus(dt);if(bonus)syncBonus();renderer.render(scene,cam3);if(bonus)overlayB()}else if(diff){updDiff(dt);if(diff){syncDiff(dt);renderer.render(scene,cam3);renderPreview();overlayD()}}else if(G){if(running)update(dt);sync3(dt);renderer.render(scene,cam3);overlay()}}
+if(!inIntro&&renderer){if(bonus){updBonus(dt);if(bonus)syncBonus();renderer.render(scene,cam3);if(bonus)overlayB()}else if(diff){updDiff(dt);if(diff){syncDiff(dt);renderer.render(scene,cam3);renderPreview();overlayD()}}else if(fisso){updFisso(dt);if(fisso){syncFisso(dt);renderer.render(scene,cam3);overlayF()}}else if(G){if(running)update(dt);sync3(dt);renderer.render(scene,cam3);overlay()}}
 requestAnimationFrame(frame)}
 function menuG(){G={rects:buildRoom(S.level),p:{x:200,y:470,ang:-1.57,walk:0,slip:0,sweep:0,fast:0,spr:0},kids:[],trash:[],fx:[],cart:{x:16,y:596,w:46,h:34},time:60,sprays:5,dirt:0,camA:-1.57};buildScene();for(let i=0;i<8;i++){const q=freePt(10);addTrash(pick(['carta','bottiglia','carta']),q.x,q.y)}}
 
@@ -594,7 +595,7 @@ $('card').innerHTML=`<h2>Bonus finito!</h2><div class="stars">${'★'.repeat(st)
 $('stage').classList.add('menu');$('card').className='card';$('ov').hidden=false;saveProg();$('goBtn').onclick=startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
 
 /* ---------- versione e aggiornamenti ---------- */
-const VERSION='1.5.0',NEWS='nuovi livelli Palestra e Copisteria con Tania, e il gioco ricorda a che livello sei arrivato';
+const VERSION='1.6.0',NEWS='nuovo bonus Il posto fisso: fai alzare Giuseppe dalla scrivania';
 function banner(txt,btn,fn){$('updTxt').textContent=txt;const b=$('updBtn');b.hidden=!btn;if(btn){b.textContent=btn;b.onclick=fn}$('upd').hidden=false}
 function swInit(){$('updX').onclick=()=>{$('upd').hidden=true};
 try{const prev=localStorage.getItem('bidello-ver');if(prev&&prev!==VERSION){banner('Aggiornato alla versione '+VERSION+'! Novità: '+NEWS+'.');setTimeout(()=>{$('upd').hidden=true},9000)}localStorage.setItem('bidello-ver',VERSION)}catch(e){}
@@ -604,6 +605,60 @@ navigator.serviceWorker.register('sw.js').then(reg=>{const show=w=>banner('È di
 if(reg.waiting&&navigator.serviceWorker.controller)show(reg.waiting);
 reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)show(w)})});
 setInterval(()=>reg.update().catch(()=>{}),20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}catch(e){}}
+
+/* ---------- bonus: il posto fisso ---------- */
+let F=null,fisso=false;const GZ=-30;
+const FST=[{k:'read',t:'legge il giornale',c:'#1d6fd6'},{k:'sleep',t:'dorme',c:'#7c4dd6'},{k:'coffee',t:'beve il caffè',c:'#8a5a2b'}];
+const FEFF={read:[-8,12,2],sleep:[2,-8,12],coffee:[12,2,-8]};
+const FLINE={read:['Il mio giornale!!','Sto leggendo l\'oroscopo!','Mi hai bagnato la cronaca!'],sleep:['Eh? Chi è? Il Preside?!','Non dormivo, riflettevo!','Ancora 5 minuti…'],coffee:['Mi hai fatto rovesciare il caffè!','Ahah, il solletico no!','Il caffè è sacro!']};
+const FBLK={read:'Ehi! Sto leggendo!',sleep:'Zzz… che bel fresco…',coffee:'Sto in pausa caffè!'};
+const FIDLE=['Non mi alzo, ho il posto fisso!','Sono in pausa dal 1998','Questo non è compito mio','Chi mi ha toccato?'];
+function startFisso(){initAudio();startMusic();$('ov').hidden=true;$('stage').classList.remove('menu');$('stage').classList.add('fissom');$('card').className='card';
+const cyc=Math.floor((S.level-1)/7);F={t:40,ann:0,decay:4+cyc*.6,st:0,stT:3,cd:0,act:-1,actT:0,shake:0,fx:[],idle:4,won:false,wonT:0,combo:0};fisso=true;running=false;$('meter').classList.add('bonus');
+buildFisso();F.fx.push({x:0,y:62,z:GZ,life:2.6,txt:'Non mi alzo, ho il posto fisso!',c:'#d6332a'});hudF()}
+function buildFisso(){clearG(roomG);clearG(dynG);clearG(charG);roomG=new T3.Group();dynG=new T3.Group();charG=new T3.Group();scene.add(roomG,dynG,charG);renderer.setClearColor('#f3e6d0');
+const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return new T3.CanvasTexture(c)};
+const fc=document.createElement('canvas');fc.width=200;fc.height=200;const f=fc.getContext('2d');for(let x=0;x<200;x+=10){f.fillStyle=(x/10)%2?'#a9794a':'#9a6c40';f.fillRect(x,0,10,200)}
+const fl=new T3.Mesh(new T3.PlaneGeometry(220,200),new T3.MeshToonMaterial({map:new T3.CanvasTexture(fc),gradientMap:grad}));fl.userData.own=1;fl.rotation.x=-Math.PI/2;fl.position.set(0,0,0);roomG.add(fl);
+mk('box','#d9c7a5',220,80,6,0,40,-72,roomG);mk('box','#8a6a4a',221,20,7,0,10,-72,roomG);for(const sx of[-1,1])mk('box','#d9c7a5',6,80,200,sx*110,40,0,roomG);
+const ck=mk('cyl','#ffffff',8,2,8,-60,58,-68,roomG);ck.rotation.x=Math.PI/2;const h1=mk('box','#111111',.8,6,.6,-60,60,-66.6,roomG);const h2=mk('box','#111111',.8,4,.6,-58,58,-66.6,roomG);h2.rotation.z=-1.2;
+const sg=new T3.Mesh(new T3.PlaneGeometry(50,12),new T3.MeshBasicMaterial({map:tex(256,64,g=>{g.fillStyle='#24352f';g.fillRect(0,0,256,64);g.fillStyle='#fff';g.font='40px "Luckiest Guy",Impact,sans-serif';g.textAlign='center';g.fillText('UFFICIO',128,48)})}));sg.userData.own=1;sg.position.set(30,60,-68.8);roomG.add(sg);
+mk('box','#ffffff',16,20,1,60,52,-68.6,roomG);mk('box','#d6332a',16,5,1.2,60,60,-68.4,roomG);
+mk('box','#2d3e50',20,4,18,0,16,GZ-6,roomG);mk('box','#2d3e50',20,24,4,0,30,GZ-16,roomG);mk('cyl','#555555',1.2,14,1.2,0,8,GZ-6,roomG);
+mk('box','#8a5a2b',66,26,24,0,13,GZ+16,roomG);mk('box','#a06a35',70,3,28,0,27.5,GZ+16,roomG);
+const np=new T3.Mesh(new T3.PlaneGeometry(50,14),new T3.MeshBasicMaterial({map:tex(320,90,g=>{g.fillStyle='#f4e3b5';g.fillRect(0,0,320,90);g.strokeStyle='#8a5a2b';g.lineWidth=6;g.strokeRect(3,3,314,84);g.fillStyle='#1f1a10';g.font='44px "Luckiest Guy",Impact,sans-serif';g.textAlign='center';g.fillText('GIUSEPPE',160,48);g.font='800 22px Nunito,sans-serif';g.fillText('posto fisso dal 1998',160,78)})}));np.userData.own=1;np.position.set(0,16,GZ+28.2);roomG.add(np);
+mk('box','#ffffff',12,1,9,-22,29.5,GZ+16,roomG);mk('box','#e8463c',8,2,6,22,30,GZ+18,roomG);
+const P=makePerson3D({skin:'#e8b48c',shirt:'#6b7a3a',hair:'#777777',style:'bald',must:1});P.g.position.set(0,-1,GZ-2);P.g.rotation.y=-Math.PI/2;for(const l of P.legs)l.rotation.z=1.4;charG.add(P.g);F.G=P;
+const pp=new T3.Group();mk('box','#ecebe2',26,18,.6,0,0,0,pp);for(let i=0;i<5;i++)mk('box','#8a8a8a',20,.8,.7,0,6-i*3,.1,pp);mk('box','#1f1a10',20,2.5,.7,0,7.5,.15,pp);pp.position.set(0,36,GZ+13);roomG.add(pp);F.paper=pp;
+const mug=new T3.Group();mk('cyl','#ffffff',3,5,3,0,0,0,mug);mk('tor','#ffffff',.5,.5,.5,3.6,0,0,mug);mug.position.set(6,33,GZ+11);roomG.add(mug);F.mug=mug;
+F.zz=nameTag('Zzz','#7c4dd6');F.zz.position.set(8,56,GZ);roomG.add(F.zz);
+PL=makePerson3D(Object.assign({janitor:1},JJ()));charG.add(PL.g)}
+function fAct(a){const f=F;if(!f||f.won||f.cd>0||f.t<=0)return;f.cd=.7;f.act=a;f.actT=.4;const s=FST[f.st].k,g=FEFF[s][a];
+if(a===0)sfx('broom');else if(a===1){sfx('spray');spawnRaw(0,34,20,'#bfe6ff',10,20,4,.6)}else{sfx('ring');f.fx.push({x:0,y:44,z:30,life:1,txt:'Giuseppe! C\'è il Preside!',c:'#2e9d4f'})}
+if(g>=10){f.combo++;const gain=g*(1+Math.min(.6,(f.combo-1)*.15));f.ann+=gain;S.score+=Math.round(gain);f.shake=.5;sfx('eek');f.fx.push({x:0,y:62,z:GZ,life:1.5,txt:pick(FLINE[s]),c:'#d6332a'});f.fx.push({x:0,y:52,z:GZ+10,life:1,txt:'Efficace! +'+Math.round(gain)+(f.combo>1?' x'+f.combo:''),c:'#2e9d4f'});if(s==='read')f.paper.rotation.x=.9;if(s==='coffee')spawnRaw(6,32,GZ+12,'#6b3b1a',8,25,2,.6)}
+else if(g>0){f.combo=0;f.ann+=g;S.score+=g;f.shake=.2;f.fx.push({x:0,y:52,z:GZ+10,life:1,txt:'Mmh… gli fa poco +'+g,c:'#c99a00'})}
+else{f.combo=0;f.ann=Math.max(0,f.ann+g);sfx('empty');f.fx.push({x:0,y:62,z:GZ,life:1.4,txt:FBLK[s]+' '+g,c:'#7a4a1e'})}
+f.ann=Math.min(100,f.ann);if(f.ann>=100&&!f.won){f.won=true;f.wonT=0;sfx('bell');f.fx.push({x:0,y:70,z:GZ,life:3,txt:'E va bene, mi alzo! …ma solo per il caffè',c:'#2e9d4f'});for(let i=0;i<4;i++)spawnRaw(0,60,GZ,pick(['#ffd23f','#d6332a','#1d8fd6','#3ddc84']),10,60,2.5,1.2)}}
+function updFisso(dt){const f=F;f.cd-=dt;f.actT-=dt;f.shake=Math.max(0,f.shake-dt);
+if(f.won){f.wonT+=dt;if(f.wonT>3.4)endFisso(true)}
+else{f.t-=dt;f.ann=Math.max(0,f.ann-f.decay*dt);f.stT-=dt;if(f.stT<=0){let n;do{n=Math.random()*3|0}while(n===f.st);f.st=n;f.stT=rnd(3,5);f.paper.rotation.x=0}
+f.idle-=dt;if(f.idle<=0){f.idle=rnd(5,8);f.fx.push({x:0,y:62,z:GZ,life:1.8,txt:pick(FIDLE),c:'#7a4a1e'})}if(f.t<=0)endFisso(false)}
+for(const x of f.fx)x.life-=dt;f.fx=f.fx.filter(x=>x.life>0);upd3(dt);hudF()}
+function syncFisso(dt){const f=F,P=f.G,s=FST[f.st].k,now=performance.now();
+if(f.won){const k=Math.min(1,f.wonT/.8),k2=Math.max(0,Math.min(1,(f.wonT-.9)/1.6));P.g.position.y=-1+1*k;P.g.position.x=k2*60;P.g.position.z=GZ-2+k2*34;if(k2>0){P.g.rotation.y=-.6;animP(P,f.wonT*9,1)}for(const l of P.legs)l.rotation.z=1.4*(1-k);P.arms[0].rotation.z=P.arms[1].rotation.z=-2.6*k;P.h.rotation.z=0;f.paper.visible=f.mug.visible=f.zz.visible=false;if(k2<=0)P.g.rotation.y=-Math.PI/2+Math.sin(now/120)*.1*k}
+else{P.g.position.x=f.shake>0?Math.sin(now/20)*1.5:0;f.paper.visible=s==='read';f.mug.visible=s==='coffee';f.zz.visible=s==='sleep';f.zz.position.y=56+Math.sin(now/300)*2;
+P.h.rotation.z=s==='sleep'?-.35+Math.sin(now/600)*.05:0;P.arms[0].rotation.z=P.arms[1].rotation.z=s==='read'?-1.3:0;P.arms[1].rotation.z=s==='coffee'?-1.6+Math.sin(now/500)*.15:P.arms[1].rotation.z;if(s==='coffee')f.mug.position.y=33+Math.sin(now/500)*1.5}
+PL.g.position.set(-30,0,40);PL.g.rotation.y=Math.PI/2+Math.atan2(30,70);animP(PL,0,0);if(f.actT>0){const k=Math.sin((.4-f.actT)/.4*Math.PI);if(f.act===0)PL.bp.rotation.y=k*1.2;PL.arms[1].rotation.z=-k*1.8}else PL.bp.rotation.y=0;
+cam3.position.set(-8,82,128);cam3.lookAt(0,26,GZ)}
+function overlayF(){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(DPR,0,0,DPR,0,0);const f=F,st=FST[f.st];
+if(!f.won){const w=Math.min(300,VW-16),x=(VW-w)/2;cx.fillStyle='#1f1a10e0';cx.beginPath();cx.roundRect(x,8,w,40,12);cx.fill();cx.textAlign='center';cx.fillStyle='#fff';cx.font='800 13px Nunito,sans-serif';cx.fillText('Giuseppe sta:',VW/2,24);cx.fillStyle=st.c==='#8a5a2b'?'#f0c080':st.c==='#7c4dd6'?'#c9b2ff':'#9fd0ff';cx.font='17px "Luckiest Guy",Impact,sans-serif';cx.fillText(st.t.toUpperCase(),VW/2,42)}
+_v=_v||V3();cx.textAlign='center';for(const t of f.fx){_v.set(t.x,t.y+(1-Math.min(1,t.life))*14,t.z).project(cam3);if(_v.z>1)continue;cx.font='18px "Luckiest Guy",Impact,sans-serif';const hw=cx.measureText(t.txt).width/2+6,sx=Math.max(hw,Math.min(VW-hw,(_v.x+1)/2*VW)),sy=(1-_v.y)/2*VH;cx.globalAlpha=Math.min(1,t.life*1.6);cx.lineWidth=4;cx.strokeStyle='#fff';cx.strokeText(t.txt,sx,sy);cx.fillStyle=t.c;cx.fillText(t.txt,sx,sy)}
+cx.globalAlpha=1;cx.textAlign='start';if(!f.won&&f.t<8){cx.fillStyle='#d6332a22';cx.fillRect(0,0,VW,VH)}}
+function hudF(){$('time').textContent='⏱ '+Math.max(0,Math.ceil(F.t));$('score').textContent='★ '+S.score;$('mf').style.width=F.ann+'%';$('mt').textContent='Stuzzicato '+Math.round(F.ann)+'%';$('spray').textContent=F.combo>1?'Serie x'+F.combo:'Giuseppe'}
+function endFisso(win){fisso=false;stopMusic();$('stage').classList.remove('fissom');$('meter').classList.remove('bonus');if(!win)sfx('lose');
+const st=win?(F.t>15?3:2):1,bp=win?100+Math.ceil(F.t)*5:Math.round(F.ann);S.score+=bp;S.best=Math.max(S.best,S.score);
+$('card').innerHTML=`<h2>${win?'Giuseppe si è alzato!':'Il posto fisso ha vinto!'}</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${win?'Ce l\'hai fatta: Giuseppe ha lasciato la sedia… per andare a prendere un caffè.':'Giuseppe non si è mosso di un millimetro. Riprova al prossimo giro!'}</p><p>${win?'Bonus':'Punti stuzzico'}: +${bp}<br>Punti: <b>${S.score}</b> · Record: ${S.best}</p><p>Prossimo: <b>${levelName(S.level)}</b></p><button class="go" id="goBtn">Prossimo livello</button><br><button class="go2" id="chBtn">Cambia bidello</button>`;
+$('stage').classList.add('menu');$('card').className='card';saveProg();$('ov').hidden=false;$('goBtn').onclick=startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
 
 /* ---------- raccolta differenziata ---------- */
 let D=null,diff=false,pScene=null,pCam=null;
@@ -685,9 +740,10 @@ bb.addEventListener('pointerdown',e=>{e.preventDefault();act.broom=true;bb.class
 for(const ev of['pointerup','pointercancel','pointerleave'])bb.addEventListener(ev,()=>{act.broom=false;bb.classList.remove('on')});
 bs.addEventListener('pointerdown',e=>{e.preventDefault();act.spray=true;bs.classList.add('on')});
 for(const ev of['pointerup','pointercancel','pointerleave'])bs.addEventListener(ev,()=>bs.classList.remove('on'));
-addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if(k===' '){act.broom=true;e.preventDefault()}if(k==='e')act.spray=true;if(diff){if(k==='1'||k==='ArrowLeft')choose(0);if(k==='2'||k==='ArrowUp')choose(1);if(k==='3'||k==='ArrowRight')choose(2)}if(k==='Enter'&&!running&&!inIntro&&!bonus&&!diff)$('goBtn').click()});
+addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if(k===' '){act.broom=true;e.preventDefault()}if(k==='e')act.spray=true;if(fisso){if(k==='1'||k==='ArrowLeft')fAct(0);if(k==='2'||k==='ArrowUp')fAct(1);if(k==='3'||k==='ArrowRight')fAct(2)}if(diff){if(k==='1'||k==='ArrowLeft')choose(0);if(k==='2'||k==='ArrowUp')choose(1);if(k==='3'||k==='ArrowRight')choose(2)}if(k==='Enter'&&!running&&!inIntro&&!bonus&&!diff&&!fisso)$('goBtn').click()});
 addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;if(k===' ')act.broom=false});
 addEventListener('contextmenu',e=>e.preventDefault());
+['f0','f1','f2'].forEach((id,i)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();if(fisso)fAct(i)}));
 ['s0','s1','s2'].forEach((id,i)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();if(diff)choose(i)}));
 
 
@@ -758,7 +814,7 @@ if(u>1.3&&Math.floor(u*2)%2===0)otext('Tocca per continuare',180,575,22,'#fff',1
 /* ---------- scelta bidello ---------- */
 function showSelect(){running=false;stopMusic();$('stage').classList.add('menu');const card=$('card');card.className='card sel';
 card.innerHTML=`<h2>Scegli il tuo bidello</h2><div class="avs">${JAN.map((j,i)=>`<button class="av" data-i="${i}" aria-pressed="false" aria-label="${j.n}"><canvas width="120" height="120"></canvas><span>${j.n}</span></button>`).join('')}</div><div id="det"></div><button class="go" id="goBtn">Gioca</button><br><button class="go2" id="restart" hidden>Ricomincia dal livello 1</button>
-<details><summary>Come si gioca</summary><ul><li><b>Joystick</b>: muovi il bidello (o frecce/WASD)</li><li><b>Scopa</b>: raccogli carte e bottigliette e allontani gli alunni (Spazio)</li><li><b>Spray</b>: pulisce la pipì e fa scappare tutti (E). Ricarica al carrello rosso</li><li>Se lo sporco arriva al 100% il Preside ti richiama</li><li>Occhio alle pozzanghere e prendi il caffè!</li><li><b>Palestra</b>: raccogli i palloni camminandoci sopra e riportali in un cesto, rialza con la scopa i cesti rovesciati</li><li><b>Copisteria</b>: pulisci i fogli e le cartacce di Tania, spegni la fotocopiatrice con la scopa e usa lo spray se esagera</li><li><b>Aula Magna</b>: con Prendi/Posa metti le sedie come nello schema, spruzza i dispettosi e schiaccia i topolini camminandoci sopra</li><li><b>Differenziata</b>: tocca il bidone giusto per il rifiuto nel riquadro</li><li><b>Ingresso</b>: ferma con la scopa chi ha il cartellino rosso e corri al telefono quando squilla</li></ul></details><p class="cred">Gioco ideato da Gianpaolo Papa · © Tutti i diritti riservati · v${VERSION}</p>`;
+<details><summary>Come si gioca</summary><ul><li><b>Joystick</b>: muovi il bidello (o frecce/WASD)</li><li><b>Scopa</b>: raccogli carte e bottigliette e allontani gli alunni (Spazio)</li><li><b>Spray</b>: pulisce la pipì e fa scappare tutti (E). Ricarica al carrello rosso</li><li>Se lo sporco arriva al 100% il Preside ti richiama</li><li>Occhio alle pozzanghere e prendi il caffè!</li><li><b>Il posto fisso</b> (bonus): guarda cosa fa Giuseppe e scegli lo stuzzico giusto. Giornale: Spruzzo. Dorme: Chiama. Caffè: Solletico</li><li><b>Palestra</b>: raccogli i palloni camminandoci sopra e riportali in un cesto, rialza con la scopa i cesti rovesciati</li><li><b>Copisteria</b>: pulisci i fogli e le cartacce di Tania, spegni la fotocopiatrice con la scopa e usa lo spray se esagera</li><li><b>Aula Magna</b>: con Prendi/Posa metti le sedie come nello schema, spruzza i dispettosi e schiaccia i topolini camminandoci sopra</li><li><b>Differenziata</b>: tocca il bidone giusto per il rifiuto nel riquadro</li><li><b>Ingresso</b>: ferma con la scopa chi ha il cartellino rosso e corri al telefono quando squilla</li></ul></details><p class="cred">Gioco ideato da Gianpaolo Papa · © Tutti i diritti riservati · v${VERSION}</p>`;
 card.querySelectorAll('.av').forEach(b=>{face(b.querySelector('canvas').getContext('2d'),JAN[b.dataset.i],120);b.onclick=()=>{S.char=+b.dataset.i;saveProg();initAudio();sfx('pick');selUpd();if(!running)buildScene()}});
 $('goBtn').onclick=startLevel;$('restart').onclick=()=>{S.level=1;S.score=0;saveProg();selUpd()};selUpd();$('ov').hidden=false;if(!running)buildScene()}
 function selUpd(){const j=JJ();document.querySelectorAll('.av').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.i===(S.char|0)));
