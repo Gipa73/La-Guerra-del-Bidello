@@ -128,7 +128,7 @@ const JAN=[
 {n:'Denise',perk:'La scheggia: la più veloce della scuola.',smock:'#e0569b',hair:'#3a2414',skin:'#e8b48c',style:'pony',f:1,spd:1.25,broom:.9,spr:5,cloud:1,st:[5,2,3,2]},
 {n:'Gianni',perk:'Scopa gigante: raccoglie tutto in un colpo solo.',smock:'#e07b1f',hair:'#1b1b1b',skin:'#d9a37a',style:'short',glasses:1,spd:.95,broom:1.45,spr:4,cloud:1,st:[2,5,2,3]},
 {n:'Manuela',perk:'Regina dello spray: più cariche e nuvola enorme.',smock:'#7c4dd6',hair:'#c8461f',skin:'#f5d5b8',style:'curly',f:1,spd:1,broom:.9,spr:8,cloud:1.35,st:[3,2,5,3]},
-{n:'Gianpaolo',perk:'Scarpe antiscivolo: non cade mai sulla pipì.',smock:'#8a5a2b',hair:'#1b1b1b',skin:'#c88e62',style:'short',glasses:1,spd:.95,broom:1.1,spr:5,cloud:1,noSlip:1,st:[2,3,3,5]},
+{n:'Gianpaolo',perk:'Scarpe antiscivolo: non cade mai sulla pipì.',smock:'#8a5a2b',hair:'#1b1b1b',skin:'#c88e62',style:'short',glasses:1,beard:1,spd:.95,broom:1.1,spr:5,cloud:1,noSlip:1,st:[2,3,3,5]},
 {n:'Luca',perk:'Il riflessivo: con gli occhiali vede tutto e spazza velocissimo.',smock:'#2a9d8f',hair:'#6b4a2a',skin:'#f0c8a0',style:'bald',glasses:1,spd:1,broom:1,spr:5,cloud:1,cdm:.55,st:[3,4,3,3]},
 {n:'Tania',perk:'La multitasking: lo spray si ricarica da solo, piano piano.',smock:'#c0392b',hair:'#141414',skin:'#f1c7a0',style:'long',f:1,spd:1,broom:1,spr:5,cloud:1,regen:8,st:[3,3,4,3]},
 {n:'Diana',perk:'Fiato da maratoneta: l\'effetto del caffè le dura il doppio.',smock:'#3a8a5c',hair:'#6b3b1a',skin:'#e8b48c',style:'long',f:1,spd:1.05,broom:1,spr:5,cloud:1,coffee:12,st:[4,3,3,3]},
@@ -439,7 +439,7 @@ PL=makePerson3D(Object.assign({janitor:1},JJ()));charG.add(PL.g);
 for(const k of G.kids){k.P=makePerson3D({kid:1,skin:k.skin,shirt:k.shirt,hair:k.hair,style:k.style,pack:k.pack,f:k.style==='pony'});charG.add(k.P.g);
 if(k.type==='pipi'||k.type==='furbo'){k.P.mark=label(k.type==='pipi'?'P':'F',k.type==='pipi'?'#c99a00':'#7c4dd6');k.P.mark.position.y=52;k.P.g.add(k.P.mark)}
 k.P.fl=label('!!','#d6332a');k.P.fl.position.y=58;k.P.fl.visible=false;k.P.g.add(k.P.fl)}
-if(G.marco){const P=makePerson3D({skin:'#e8b48c',shirt:'#2d6cdf',hair:'#4a3020',style:'short',glasses:1});mk('box','#ffffff',1,4,3,7,19,-3,P.b);const tg=nameTag('Marco');tg.position.y=55;P.g.add(tg);G.marco.P=P;charG.add(P.g)}
+if(G.marco){const P=makePerson3D({skin:'#e8b48c',shirt:'#2d6cdf',hair:'#4a3020',style:'none'});mk('box','#ffffff',1,4,3,7,19,-3,P.b);const tg=nameTag('Marco');tg.position.y=55;P.g.add(tg);G.marco.P=P;charG.add(P.g)}
 if(gym){mk('box','#ffffff',32,22,2,0,50,zb+3,roomG);mk('box','#d6332a',12,9,2.2,0,47,zb+3.2,roomG);const hr=mk('tor','#e8742a',2.2,2.2,2.2,0,40,zb+12,roomG);hr.rotation.x=Math.PI/2;for(let i=0;i<7;i++){const bz=mk('cyl','#b07a3a',.8,130,.8,-197,6+i*8,Z(300),roomG);bz.rotation.x=Math.PI/2}for(const z of[-60,0,60])mk('box','#8a5a2b',2,60,3,-197,30,Z(300)+z,roomG);if(G.baskets){for(const bk of G.baskets)makeBasket3D(bk);for(const b of G.balls)makeBall3D(b)}}
 if(seg&&G.seg){const P=makePerson3D({skin:'#f5d5b8',shirt:'#16a085',hair:'#e8c860',style:'long',f:1});const tg=nameTag('Nicole','#16a085');tg.position.y=55;P.g.add(tg);G.seg.nic.P=P;charG.add(P.g);
 {const R=makePerson3D({skin:'#e8b48c',shirt:'#34495e',hair:'#3a2414',style:'slick',glasses:1,beard:1});const rt=nameTag('Rolando','#d35400');rt.position.y=55;R.g.add(rt);const lp=new T3.Group();mk('box','#9aa0a8',12,1.2,9,0,0,0,lp);const sc=mk('box','#22262b',12,8,.6,0,4,-4.4,lp);sc.rotation.x=-.3;lp.position.set(9,18,0);R.b.add(lp);const wr=label('🔧','#d35400');wr.visible=false;R.g.add(wr);G.seg.rol.P=R;G.seg.rol.lap=lp;G.seg.rol.wr=wr;charG.add(R.g)}
@@ -661,7 +661,7 @@ $('card').innerHTML=`<h2>Bonus finito!</h2><div class="stars">${'★'.repeat(st)
 $('stage').classList.add('menu');$('card').className='card';$('ov').hidden=false;saveProg();$('goBtn').onclick=startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
 
 /* ---------- versione e aggiornamenti ---------- */
-const VERSION='1.8.2',NEWS='Aula Magna più facile e spostata come gran finale della giornata';
+const VERSION='1.8.3',NEWS='Marco senza capelli e occhiali, Gianpaolo con la barba';
 function banner(txt,btn,fn){$('updTxt').textContent=txt;const b=$('updBtn');b.hidden=!btn;if(btn){b.textContent=btn;b.onclick=fn}$('upd').hidden=false}
 function swInit(){$('updX').onclick=()=>{$('upd').hidden=true};
 try{const prev=localStorage.getItem('bidello-ver');if(prev&&prev!==VERSION){banner('Aggiornato alla versione '+VERSION+'! Novità: '+NEWS+'.');setTimeout(()=>{$('upd').hidden=true},9000)}localStorage.setItem('bidello-ver',VERSION)}catch(e){}
