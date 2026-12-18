@@ -175,11 +175,13 @@ else if(n==='squish'){noise(t,.2,.4,500,'lowpass');tone(400,t,.25,'triangle',.25
 else if(n==='copy'){tone(110,t,.7,'sawtooth',.06);noise(t,.6,.12,1800,'bandpass')}
 else if(n==='fischio'){[1175,1319,1568,1319,1175,988,1175].forEach((f,i)=>tone(f,t+i*.13,.12,'sine',.16))}
 else if(n==='canto'){[523,587,659,587,523,659,784].forEach((f,i)=>{tone(f,t+i*.2,.19,'triangle',.18);tone(f*1.01,t+i*.2,.19,'sine',.08)})}
+else if(n==='pop'){noise(t,.12,.6,2500,'bandpass');tone(900,t,.18,'square',.2,0,200)}
+else if(n==='clink'){tone(2637,t,.25,'sine',.18);tone(3520,t+.02,.2,'sine',.1)}
 else if(n==='bell'){for(let i=0;i<14;i++)tone(i%2?1500:1250,t+i*.06,.06,'square',.18)}
 else if(n==='lose'){[392,330,262].forEach((f,i)=>tone(f,t+i*.25,.3,'triangle',.35));tone(196,t+.75,.7,'triangle',.35,0,180)}}
 const MEL=[0,4,7,4,9,7,4,null,5,9,12,9,7,null,4,null,0,4,7,12,11,7,5,4,2,5,7,11,12,null,null,null],
 MEL2=[7,null,7,9,7,4,0,null,5,null,5,7,9,7,5,null,4,7,12,7,4,7,9,7,2,null,7,null,11,12,null,null],ROOT=[0,0,5,5,0,0,7,7];
-function music(){if(!AC||!musOn)return;const fast=G&&G.time<10,dt=(fast?.16:.2);
+function music(){if(!AC||!musOn)return;const fast=musFast||(G&&G.time<10),dt=(fast?.16:.2);
 while(nextT<AC.currentTime+.2){const i=step%32,mel=(step>>5)%2?MEL2:MEL,n=mel[i],r=ROOT[i>>2];
 if(n!==null)tone(523.25*2**(n/12),nextT,dt*.9,'square',.22,MUS);
 if(i%2===0)tone(130.81*2**((r+(i%4?7:0))/12),nextT,dt*1.6,'triangle',.5,MUS);
@@ -287,7 +289,7 @@ function end(win){running=false;stopMusic();sfx(win?'bell':'lose');act.broom=fal
 if(win){const st=G.dirt<20?3:G.dirt<50?2:1,bonus=st*50;S.score+=bonus;S.best=Math.max(S.best,S.score);
 card.innerHTML=`<h2>Driiin! Campanella!</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${levelName(S.level)} pulita al ${100-Math.round(G.dirt)}%</p><p>Bonus pulizia: +${bonus}<br>Punti: <b>${S.score}</b> · Record: ${S.best}</p>${isLab(S.level)?'<p><b>Livello bonus sbloccato!</b> Gli alunni hanno fatto infuriare il bidello: colpiscili con le bottigliette mentre scappano!</p>':isIng(S.level)?'<p><b>Livello speciale: Raccolta differenziata!</b> Butta ogni rifiuto nel bidone giusto.</p>':isMagna(S.level)?'<p><b>Fine della giornata scolastica!</b> Tutte le scene completate: domani si ricomincia, più difficile.</p>':isCopy(S.level)?'<p><b>Bonus: il posto fisso!</b> Giuseppe non si alza dalla scrivania: stuzzicalo finché non si muove.</p>':`<p>Prossimo: <b>${levelName(S.level+1)}</b>${isLab(S.level+1)?' con il tecnico Marco!':''}</p>`}<button class="go" id="goBtn">${isLab(S.level)?'Livello bonus!':isIng(S.level)?'Differenziata!':isCopy(S.level)?'Il posto fisso!':'Prossimo livello'}</button><br><button class="go2" id="chBtn">Cambia bidello</button>`;S.level++}
 else{S.score=G.startScore;card.innerHTML=`<h2>Il Preside ti chiama!</h2><p>${G.seg?'Troppe circolari non consegnate: Nicole è disperata!</p><p>Ricordati: prendi la circolare da Nicole e portala alla porta giusta, seguendo la freccia.</p>':G.chairs?'La conferenza non può iniziare: troppe sedie fuori posto!</p><p>Ricordati: prendi le sedie e mettile come nello schema in alto. Spruzza lo spray sui ragazzi dispettosi.</p>':G.vis?'Troppi guai all\'ingresso: intrusi entrati e chiamate perse.</p><p>Ricordati: ferma con la scopa chi ha il cartellino rosso e corri al telefono quando squilla.</p>':`Lo sporco ha raggiunto il 100% in ${levelName(S.level)}.</p><p>Ricordati: la scopa per le carte, lo spray per la pipì.</p>`}<p>Record: ${S.best}</p><button class="go" id="goBtn">Riprova</button><br><button class="go2" id="chBtn">Cambia bidello</button>`}
-$('stage').classList.add('menu');$('card').className='card';saveProg();$('ov').hidden=false;$('goBtn').onclick=(win&&isLab(S.level-1))?startBonus:(win&&isIng(S.level-1))?startDiff:(win&&isCopy(S.level-1))?startFisso:startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
+$('stage').classList.add('menu');$('card').className='card';saveProg();if(win&&isMagna(S.level-1)){setTimeout(startParty,1000);return}$('ov').hidden=false;$('goBtn').onclick=(win&&isLab(S.level-1))?startBonus:(win&&isIng(S.level-1))?startDiff:(win&&isCopy(S.level-1))?startFisso:startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
 
 /* ---------- disegno 2D (intro) ---------- */
 function drawTrash(t){cx.save();cx.translate(t.x,t.y);cx.rotate(t.rot);
@@ -495,7 +497,7 @@ if(G.phone&&G.phone.state==='ring'){const bx=mw+20,bw=VW-bx-8,rem=Math.max(0,1-G
 if(G.time<10){cx.fillStyle='#d6332a22';cx.fillRect(0,0,VW,VH)}}
 let lastF=0;
 function frame(ts){const dt=Math.min(.05,(ts-(lastF||ts))/1000);lastF=ts;
-if(!inIntro&&renderer){if(bonus){updBonus(dt);if(bonus)syncBonus();renderer.render(scene,cam3);if(bonus)overlayB()}else if(diff){updDiff(dt);if(diff){syncDiff(dt);renderer.render(scene,cam3);renderPreview();overlayD()}}else if(fisso){updFisso(dt);if(fisso){syncFisso(dt);renderer.render(scene,cam3);overlayF()}}else if(G){if(running)update(dt);sync3(dt);renderer.render(scene,cam3);overlay()}}
+if(!inIntro&&renderer){if(bonus){updBonus(dt);if(bonus)syncBonus();renderer.render(scene,cam3);if(bonus)overlayB()}else if(diff){updDiff(dt);if(diff){syncDiff(dt);renderer.render(scene,cam3);renderPreview();overlayD()}}else if(fisso){updFisso(dt);if(fisso){syncFisso(dt);renderer.render(scene,cam3);overlayF()}}else if(party){updParty(dt);if(party){renderer.render(scene,cam3);overlayP()}}else if(G){if(running)update(dt);sync3(dt);renderer.render(scene,cam3);overlay()}}
 requestAnimationFrame(frame)}
 function menuG(){G={rects:buildRoom(S.level),p:{x:200,y:470,ang:-1.57,walk:0,slip:0,sweep:0,fast:0,spr:0},kids:[],trash:[],fx:[],cart:{x:16,y:596,w:46,h:34},time:60,sprays:5,dirt:0,camA:-1.57};buildScene();for(let i=0;i<8;i++){const q=freePt(10);addTrash(pick(['carta','bottiglia','carta']),q.x,q.y)}}
 
@@ -661,7 +663,7 @@ $('card').innerHTML=`<h2>Bonus finito!</h2><div class="stars">${'★'.repeat(st)
 $('stage').classList.add('menu');$('card').className='card';$('ov').hidden=false;saveProg();$('goBtn').onclick=startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
 
 /* ---------- versione e aggiornamenti ---------- */
-const VERSION='1.8.3',NEWS='Marco senza capelli e occhiali, Gianpaolo con la barba';
+const VERSION='1.9.0',NEWS='festa di fine giornata con tutti i personaggi… finché non arriva il DSGA!';
 function banner(txt,btn,fn){$('updTxt').textContent=txt;const b=$('updBtn');b.hidden=!btn;if(btn){b.textContent=btn;b.onclick=fn}$('upd').hidden=false}
 function swInit(){$('updX').onclick=()=>{$('upd').hidden=true};
 try{const prev=localStorage.getItem('bidello-ver');if(prev&&prev!==VERSION){banner('Aggiornato alla versione '+VERSION+'! Novità: '+NEWS+'.');setTimeout(()=>{$('upd').hidden=true},9000)}localStorage.setItem('bidello-ver',VERSION)}catch(e){}
@@ -671,6 +673,53 @@ navigator.serviceWorker.register('sw.js').then(reg=>{const show=w=>banner('È di
 if(reg.waiting&&navigator.serviceWorker.controller)show(reg.waiting);
 reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)show(w)})});
 setInterval(()=>reg.update().catch(()=>{}),20*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{})}catch(e){}}
+
+/* ---------- festa di fine giornata ---------- */
+let PT=null,party=false,musFast=false;
+const PNPC=[{n:'Marco',skin:'#e8b48c',shirt:'#2d6cdf',hair:'#4a3020',style:'none'},{n:'Angelo',skin:'#e8b48c',shirt:'#8e44ad',hair:'#3a2414',style:'curly'},{n:'Nicole',skin:'#f5d5b8',shirt:'#16a085',hair:'#e8c860',style:'long',f:1},{n:'Rolando',skin:'#e8b48c',shirt:'#34495e',hair:'#3a2414',style:'slick',glasses:1,beard:1}];
+const PCOL=['#ffd23f','#d6332a','#1d8fd6','#3ddc84','#e0569b','#ff8c1a','#ffffff'];
+function startParty(){initAudio();$('ov').hidden=true;$('stage').classList.add('menu');$('skip').hidden=false;$('skip').onclick=endParty;party=true;running=false;musFast=true;startMusic();
+PT={t:0,ppl:[],conf:[],cues:new Set(),fx:[]};buildParty();hudP()}
+function buildParty(){clearG(roomG);clearG(dynG);clearG(charG);roomG=new T3.Group();dynG=new T3.Group();charG=new T3.Group();scene.add(roomG,dynG,charG);renderer.setClearColor('#2a1a3a');
+const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return new T3.CanvasTexture(c)};
+const fc=document.createElement('canvas');fc.width=200;fc.height=200;const f=fc.getContext('2d');for(let y=0;y<200;y+=20)for(let x=0;x<200;x+=20){f.fillStyle=((x+y)/20)%2?'#7a2a2a':'#6e2424';f.fillRect(x,y,20,20)}
+const fl=new T3.Mesh(new T3.PlaneGeometry(320,420),new T3.MeshToonMaterial({map:new T3.CanvasTexture(fc),gradientMap:grad}));fl.userData.own=1;fl.rotation.x=-Math.PI/2;fl.position.set(0,0,70);roomG.add(fl);
+mk('box','#efe0c8',320,90,6,0,45,-140,roomG);for(const sx of[-1,1])mk('box','#efe0c8',6,90,420,sx*160,45,70,roomG);
+const bn=new T3.Mesh(new T3.PlaneGeometry(170,26),new T3.MeshBasicMaterial({map:tex(640,96,g=>{g.fillStyle='#d6332a';g.fillRect(0,0,640,96);g.fillStyle='#ffd23f';g.font='58px "Luckiest Guy",Impact,sans-serif';g.textAlign='center';g.fillText('FINE GIORNATA!',320,72)})}));bn.userData.own=1;bn.position.set(0,70,-136.5);roomG.add(bn);
+for(let i=0;i<22;i++){const x=-150+i*14.3;mk('sph',PCOL[i%PCOL.length],2.2,2.2,2.2,x,84-Math.sin(i/21*Math.PI)*10,-135,roomG)}
+mk('box','#8a5a2b',30,52,2,-110,26,-136,roomG);
+mk('box','#ffffff',60,2,24,110,24,-90,roomG);for(const sx of[-1,1])mk('box','#cccccc',2,24,20,110+sx*26,12,-90,roomG);
+PT.bottles=[];for(let i=0;i<3;i++){const b=new T3.Group();mk('cyl','#1f6a34',3,12,3,0,0,0,b);mk('cyl','#1f6a34',1.4,6,1.4,0,9,0,b);mk('cyl','#e8b31b',1.6,3,1.6,0,11.5,0,b);b.position.set(96+i*14,32,-90);roomG.add(b);PT.bottles.push(b)}
+const L=JAN.map(j=>Object.assign({janitor:1},j)).concat(PNPC);const rows=[7,7,6];let k=0;
+rows.forEach((cnt,r)=>{for(let i=0;i<cnt&&k<L.length;i++,k++){const o=L[k],P=makePerson3D(o);if(P.bp)P.bp.visible=false;const x=(i-(cnt-1)/2)*32+(r%2?14:0),z=20-r*32;P.g.position.set(x,0,z);P.g.rotation.y=-Math.PI/2;
+let glass=null;if(k%3===0){glass=new T3.Group();mk('cyl',new T3.MeshBasicMaterial({color:'#e8f4ff',transparent:true,opacity:.55}),1.3,4.5,1.3,0,0,0,glass).userData.own=1;mk('cyl','#f5d76e',1.1,2.6,1.1,0,-.6,0,glass);glass.position.set(0,-12,0);P.arms[1].add(glass)}
+charG.add(P.g);PT.ppl.push({P,x,z,ph:Math.random()*6,glass,vx:0,vz:0,n:o.n})}});
+const D=makePerson3D({skin:'#f1c7a0',shirt:'#2c2c2c',hair:'#8a8a8a',style:'short',glasses:1,angry:1});mk('box','#d6332a',.6,8,2,6.9,16,0,D.b);const dt=nameTag('DSGA','#d6332a');dt.position.y=56;D.g.add(dt);D.g.position.set(-110,0,-140);D.g.visible=false;charG.add(D.g);PT.D=D;
+for(let i=0;i<150;i++){const m=new T3.Mesh(GEO.box,MATS['cf'+i%7]||(MATS['cf'+i%7]=new T3.MeshBasicMaterial({color:PCOL[i%7]})));m.scale.set(1.8,.3,1.1);m.position.set(rnd(-150,150),rnd(0,170),rnd(-110,60));dynG.add(m);PT.conf.push({m,vy:rnd(22,40),sw:rnd(0,6),rs:rnd(2,6)})}}
+function pcue(id,at,fn){if(PT.t>=at&&!PT.cues.has(id)){PT.cues.add(id);fn()}}
+function updParty(dt){const p=PT;p.t+=dt;const t=p.t,now=performance.now();
+pcue('pop',3.8,()=>{sfx('pop');for(const b of p.bottles)spawnRaw(b.position.x,b.position.y+14,b.position.z,'#fff7c2',10,40,2.5,1);p.fx.push({x:110,y:60,z:-90,life:1.6,txt:'POP!',c:'#ffd23f'})});
+pcue('cin',5.4,()=>{sfx('clink');setTimeout(()=>sfx('clink'),180);for(let i=0;i<3;i++){const q=pick(p.ppl);p.fx.push({x:q.x,y:62,z:q.z,life:1.8,txt:pick(['Cin cin!','Alla salute!','Evviva!']),c:'#ffd23f'})}});
+pcue('dsga',10,()=>{stopMusic();musFast=false;sfx('buzz');p.D.g.visible=true});
+pcue('scream',11.3,()=>{sfx('eek');setTimeout(()=>sfx('eek'),150);setTimeout(()=>sfx('eek'),300);for(const q of p.ppl){const a=Math.atan2(q.z+75,q.x)+rnd(-.5,.5);q.vx=Math.cos(a)*rnd(110,150);q.vz=Math.sin(a)*rnd(110,150)+40}for(let i=0;i<3;i++){const q=pick(p.ppl);p.fx.push({x:q.x,y:62,z:q.z,life:1.6,txt:pick(['Scappiamo!','Io non c\'ero!','Il DSGA!!','Via, via!']),c:'#d6332a'})}});
+pcue('say1',10.4,()=>p.fx.push({x:p.D.g.position.x,y:66,z:p.D.g.position.z,life:2.4,txt:'Cosa succede qui?!',c:'#d6332a'}));
+pcue('say2',12.8,()=>{p.fx.push({x:0,y:66,z:-75,life:2.6,txt:'Tutti al lavoro! Si ricomincia!',c:'#d6332a'});sfx('whistle')});
+for(const q of p.ppl){const P=q.P;if(t<10){const s=Math.sin(now/170+q.ph);P.b.position.y=Math.abs(s)*3;P.g.rotation.y=-Math.PI/2+Math.sin(now/400+q.ph)*.5;P.legs[0].rotation.z=s*.5;P.legs[1].rotation.z=-s*.5;
+const toast=q.glass&&t>5.2&&t<7.2;P.arms[0].rotation.z=-2.5+Math.sin(now/150+q.ph)*.5;P.arms[1].rotation.z=toast?-2.9:-2.5+Math.cos(now/150+q.ph)*.5}
+else if(t<11.3){P.b.position.y=0;P.g.rotation.y=-Math.atan2(-75-q.z,0-q.x);P.arms[0].rotation.z=P.arms[1].rotation.z=-2.9;P.legs[0].rotation.z=P.legs[1].rotation.z=0}
+else{q.x+=q.vx*dt;q.z+=q.vz*dt;P.g.position.set(q.x,0,q.z);P.g.rotation.y=-Math.atan2(q.vz,q.vx);animP(P,now/45+q.ph,1.4);P.arms[0].rotation.z=P.arms[1].rotation.z=-2.7}}
+const D=p.D;if(t>=10){const k=Math.min(1,(t-10)/1.2);D.g.position.set(-110+110*k,0,-140+65*k);D.g.rotation.y=k<1?-Math.atan2(65,110):-Math.PI/2;animP(D,now/80,k<1?1:0);if(k>=1){D.arms[0].rotation.z=D.arms[1].rotation.z=-.9+Math.sin(now/200)*.05}}
+for(const c of p.conf){c.m.position.y-=c.vy*dt;c.m.position.x+=Math.sin(now/400+c.sw)*.3;c.m.rotation.x+=dt*c.rs;c.m.rotation.z+=dt*c.rs*.7;if(c.m.position.y<0){if(t<11)c.m.position.y=170;else c.m.visible=false}}
+for(const x of p.fx)x.life-=dt;p.fx=p.fx.filter(x=>x.life>0);upd3(dt);
+if(t<10){cam3.position.set(Math.sin(t*.25)*70,100,235);cam3.lookAt(0,16,-25)}else{const k=Math.min(1,(t-10)/1.2);cam3.position.set(50*k,100,235-25*k);cam3.lookAt(-20*k,16,-25-30*k)}
+if(t>=15.5)endParty()}
+function overlayP(){cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(DPR,0,0,DPR,0,0);const t=PT.t;cx.textAlign='center';
+const ttl=t<10?'FINE DELLA GIORNATA!':'ARRIVA IL DSGA!',sub=t<10?'Festa per tutti i bidelli':'Si salvi chi può!';const a=Math.min(1,t*2);cx.globalAlpha=a;const fs=Math.min(28,VW/14);cx.font=fs+'px "Luckiest Guy",Impact,sans-serif';cx.lineJoin='round';cx.lineWidth=7;cx.strokeStyle='#1f1a10';cx.strokeText(ttl,VW/2,96);cx.fillStyle=t<10?'#ffd23f':'#ff3b30';cx.fillText(ttl,VW/2,96);cx.font='800 14px Nunito,sans-serif';cx.lineWidth=4;cx.strokeText(sub,VW/2,118);cx.fillStyle='#fff';cx.fillText(sub,VW/2,118);cx.globalAlpha=1;
+_v=_v||V3();for(const f of PT.fx){_v.set(f.x,f.y+(1-Math.min(1,f.life))*14,f.z).project(cam3);if(_v.z>1)continue;cx.font='20px "Luckiest Guy",Impact,sans-serif';const hw=cx.measureText(f.txt).width/2+6,sx=Math.max(hw,Math.min(VW-hw,(_v.x+1)/2*VW)),sy=(1-_v.y)/2*VH;cx.globalAlpha=Math.min(1,f.life*1.6);cx.lineWidth=5;cx.strokeStyle='#1f1a10';cx.strokeText(f.txt,sx,sy);cx.fillStyle=f.c;cx.fillText(f.txt,sx,sy)}cx.globalAlpha=1;cx.textAlign='start'}
+function hudP(){$('time').textContent='🎉';$('mf').style.width='100%';$('mt').textContent='Festa!';$('spray').textContent='Giro '+Math.max(1,Math.floor((S.level-1)/8))+' ✓'}
+function endParty(){if(!party)return;party=false;musFast=false;stopMusic();$('skip').hidden=true;$('skip').onclick=endIntro;const g=Math.floor((S.level-1)/8)+1;
+$('card').className='card';$('card').innerHTML=`<h2>Giornata completata!</h2><div class="stars">★★★</div><p>Il DSGA vi ha scoperti a festeggiare: tutti al lavoro!</p><p>Inizia il <b>giro ${g}</b>: più alunni, più veloci e più dispetti.</p><p>Punti: <b>${S.score}</b> · Record: ${S.best}</p><p>Prossimo: <b>${levelName(S.level)}</b></p><button class="go" id="goBtn">Si ricomincia!</button><br><button class="go2" id="chBtn">Cambia bidello</button>`;
+$('stage').classList.add('menu');saveProg();$('ov').hidden=false;$('goBtn').onclick=startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
 
 /* ---------- bonus: il posto fisso ---------- */
 let F=null,fisso=false;const GZ=-30;
@@ -802,8 +851,8 @@ function showLogin(){const c=$('card');c.className='card';c.innerHTML='<h2>Area 
 const go=async()=>{let ok=false;try{ok=(await sha($('pin').value.trim()))===ADMH}catch(e){}if(ok){adm.on=true;try{localStorage.setItem('bidello-admin','1')}catch(e){}sfx('ok');showAdmin()}else{$('pinMsg').textContent='PIN sbagliato';$('pin').value='';sfx('buzz')}};
 $('pinOk').onclick=go;$('pin').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go()});$('pinNo').onclick=showSelect;$('pin').focus()}
 function showAdmin(){const c=$('card');c.className='card sel';const L=[[1,'Aula'],[2,'Bagni'],[3,'Laboratorio'],[4,'Ingresso'],[5,'Palestra'],[6,'Copisteria'],[7,'Segreteria'],[8,'Aula Magna']];
-c.innerHTML='<h2>Pannello admin</h2><p class="small">Scegli una scena da provare</p><div class="lvls">'+L.map(([n,t])=>'<button class="go2 al" data-l="'+n+'">'+t+'</button>').join('')+'<button class="go2 al" data-s="b">Bonus bottiglie</button><button class="go2 al" data-s="d">Differenziata</button><button class="go2 al" data-s="f">Posto fisso</button><button class="go2 al" data-s="i">Intro</button></div><label style="display:flex;gap:8px;justify-content:center;align-items:center;margin:14px 0 4px;font-weight:800"><input type="checkbox" id="inv" style="width:22px;height:22px"> Invincibile: non si perde mai</label><button class="go" id="admBack">Torna al gioco</button><br><button class="go2" id="admOut">Esci da admin</button>';
-$('inv').checked=adm.inv;c.querySelectorAll('.al').forEach(b=>b.onclick=()=>{initAudio();const l=+b.dataset.l;if(l){S.level=l;startLevel()}else({b:startBonus,d:startDiff,f:startFisso,i:startIntro})[b.dataset.s]()});
+c.innerHTML='<h2>Pannello admin</h2><p class="small">Scegli una scena da provare</p><div class="lvls">'+L.map(([n,t])=>'<button class="go2 al" data-l="'+n+'">'+t+'</button>').join('')+'<button class="go2 al" data-s="b">Bonus bottiglie</button><button class="go2 al" data-s="d">Differenziata</button><button class="go2 al" data-s="f">Posto fisso</button><button class="go2 al" data-s="i">Intro</button><button class="go2 al" data-s="p">Festa finale</button></div><label style="display:flex;gap:8px;justify-content:center;align-items:center;margin:14px 0 4px;font-weight:800"><input type="checkbox" id="inv" style="width:22px;height:22px"> Invincibile: non si perde mai</label><button class="go" id="admBack">Torna al gioco</button><br><button class="go2" id="admOut">Esci da admin</button>';
+$('inv').checked=adm.inv;c.querySelectorAll('.al').forEach(b=>b.onclick=()=>{initAudio();const l=+b.dataset.l;if(l){S.level=l;startLevel()}else({b:startBonus,d:startDiff,f:startFisso,i:startIntro,p:startParty})[b.dataset.s]()});
 $('inv').onchange=e=>{adm.inv=e.target.checked};$('admBack').onclick=showSelect;$('admOut').onclick=()=>{adm.on=false;adm.inv=false;try{localStorage.removeItem('bidello-admin')}catch(e){}showSelect()};$('ov').hidden=false}
 
 /* ---------- comandi ---------- */
@@ -818,7 +867,7 @@ bb.addEventListener('pointerdown',e=>{e.preventDefault();act.broom=true;bb.class
 for(const ev of['pointerup','pointercancel','pointerleave'])bb.addEventListener(ev,()=>{act.broom=false;bb.classList.remove('on')});
 bs.addEventListener('pointerdown',e=>{e.preventDefault();act.spray=true;bs.classList.add('on')});
 for(const ev of['pointerup','pointercancel','pointerleave'])bs.addEventListener(ev,()=>bs.classList.remove('on'));
-addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if(k===' '){act.broom=true;e.preventDefault()}if(k==='e')act.spray=true;if(fisso){if(k==='1'||k==='ArrowLeft')fAct(0);if(k==='2'||k==='ArrowUp')fAct(1);if(k==='3'||k==='ArrowRight')fAct(2)}if(diff){if(k==='1'||k==='ArrowLeft')choose(0);if(k==='2'||k==='ArrowUp')choose(1);if(k==='3'||k==='ArrowRight')choose(2)}if(k==='Enter'&&!running&&!inIntro&&!bonus&&!diff&&!fisso)$('goBtn').click()});
+addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=true;if(k===' '){act.broom=true;e.preventDefault()}if(k==='e')act.spray=true;if(fisso){if(k==='1'||k==='ArrowLeft')fAct(0);if(k==='2'||k==='ArrowUp')fAct(1);if(k==='3'||k==='ArrowRight')fAct(2)}if(diff){if(k==='1'||k==='ArrowLeft')choose(0);if(k==='2'||k==='ArrowUp')choose(1);if(k==='3'||k==='ArrowRight')choose(2)}if(k==='Enter'&&!running&&!inIntro&&!bonus&&!diff&&!fisso&&!party)$('goBtn').click()});
 addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false;if(k===' ')act.broom=false});
 addEventListener('contextmenu',e=>e.preventDefault());
 ['f0','f1','f2'].forEach((id,i)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();if(fisso)fAct(i)}));

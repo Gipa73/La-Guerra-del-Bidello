@@ -16,6 +16,7 @@ Dopo la prima apertura funziona anche senza internet.
 
 ## Versioni
 
+- **1.9.0** – festa di fine giornata con tutti i personaggi (balli, coriandoli e prosecco) finché non arriva il DSGA
 - **1.8.3** – Marco senza capelli e occhiali, Gianpaolo con la barba
 - **1.8.2** – Aula Magna più facile e spostata come ultimo livello della giornata
 - **1.8.1** – in Segreteria arriva Rolando, l'assistente tecnico che ripara i PC e dà fastidio
