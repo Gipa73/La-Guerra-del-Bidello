@@ -16,6 +16,7 @@ Dopo la prima apertura funziona anche senza internet.
 
 ## Versioni
 
+- **1.8.2** – Aula Magna più facile e spostata come ultimo livello della giornata
 - **1.8.1** – in Segreteria arriva Rolando, l'assistente tecnico che ripara i PC e dà fastidio
 - **1.8.0** – nuova scena finale in Segreteria: l'assistente amministrativa Nicole ti manda a consegnare le circolari nelle aule
 - **1.7.6** – arriva Stefano… ma è in sciopero e non si può scegliere

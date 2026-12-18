@@ -195,10 +195,10 @@ function setMute(m){muted=m;try{localStorage.setItem('bidello-mute',m?'1':'0')}c
 function isBagno(n){return n%8===2}
 function isLab(n){return n%8===3}
 function isIng(n){return n%8===4}
-function isMagna(n){return n%8===5}
-function isGym(n){return n%8===6}
-function isCopy(n){return n%8===7}
-function isSeg(n){return n%8===0}
+function isMagna(n){return n%8===0}
+function isGym(n){return n%8===5}
+function isCopy(n){return n%8===6}
+function isSeg(n){return n%8===7}
 function levelName(n){const k=Math.floor((n-1)/8);if(isSeg(n))return 'Segreteria';if(isMagna(n))return 'Aula Magna';if(isGym(n))return 'Palestra';if(isCopy(n))return 'Copisteria';if(isBagno(n))return k%2?'Bagni primo piano':'Bagni piano terra';if(isLab(n))return 'Laboratorio di informatica';if(isIng(n))return 'Ingresso della scuola';return `Aula ${k%5+1}ª${'ABCDE'[k%5]}`}
 
 function buildRoom(n){const r=[{x:0,y:0,w:W,h:70}];
@@ -222,7 +222,7 @@ function newKid(type,delay){return{type,door:DOORS[0],grace:0,x:DOOR.x,y:DOOR.y,
 function startLevel(){const n=S.level,bag=isBagno(n);
 G={rects:buildRoom(n),p:{x:60,y:560,ang:-Math.PI/2,slip:0,sweep:0,spr:0,cd:0,cdS:0,fast:0,walk:0},kids:[],trash:[],fx:[],time:60,sprays:JJ().spr,startScore:S.score,coffee:null,coffeeT:rnd(15,30),dirt:0,cart:{x:16,y:596,w:46,h:34},msg:null,camA:-Math.PI/2,marco:isLab(n)?{x:280,y:170,ang:Math.PI/2,cd:1,walk:0,stuck:0,tx:0,ty:0,mv:0}:null,vis:isIng(n)?[]:null,visT:2,guai:0,phone:isIng(n)?{state:'idle',t:0,next:5,rt:0}:null};
 const ing=isIng(n),mag=isMagna(n),gym=isGym(n),cop=isCopy(n),pool=isSeg(n)?['corsa','corsa','carta']:gym?['palla','palla','carta','bottiglia']:cop?['carta']:mag?['dispetto']:ing?['carta','bottiglia']:bag?['pipi','pipi','carta','bottiglia']:isLab(n)?['carta','bottiglia','furbo']:(n>=4?['carta','bottiglia','furbo']:['carta','bottiglia']);
-const nk=isSeg(n)?Math.min(2+Math.floor(n/8),5):gym?Math.min(3+Math.floor(n/7),6):cop?1:mag?Math.min(2+Math.floor(n/5),5):ing?2:Math.min(2+n,9);for(let i=0;i<nk;i++)G.kids.push(newKid(pool[i%pool.length],i*1.6));
+const nk=isSeg(n)?Math.min(2+Math.floor(n/8),5):gym?Math.min(3+Math.floor(n/7),6):cop?1:mag?Math.min(1+Math.floor(n/8),3):ing?2:Math.min(2+n,9);for(let i=0;i<nk;i++)G.kids.push(newKid(pool[i%pool.length],i*1.6));
 initAudio();startMusic();$('ov').hidden=true;$('stage').classList.remove('menu');$('card').className='card';if(isMagna(n))initMagna();if(isGym(n))initGym();if(isCopy(n))initCopy();if(isSeg(n))initSeg();if(G.seg)G.fx.push({x:200,y:120,vx:0,vy:0,life:3,txt:'Nicole: vieni a prendere le circolari!',c:'#16a085'});buildScene();if(G.baskets)G.fx.push({x:200,y:470,vx:0,vy:0,life:3,txt:'Rimetti i palloni nei cesti!',c:'#2e9d4f'});if(G.tania)G.fx.push({x:G.tania.x,y:G.tania.y,vx:0,vy:0,life:2.5,txt:'Ciao! Sono Angelo! ♪',c:'#e07b1f'});snapCam();running=true;if(JJ().startFast)G.p.fast=JJ().startFast;if(G.chairs)G.fx.push({x:200,y:470,vx:0,vy:0,life:3,txt:'Sistema le sedie come nello schema!',c:'#2e9d4f'});if(G.marco)G.fx.push({x:G.marco.x,y:G.marco.y,vx:0,vy:0,life:2.5,txt:'Ciao, sono Marco!',c:'#1d6fd6'});if(G.vis)G.fx.push({x:p0x(),y:520,vx:0,vy:0,life:3,txt:'Controlla chi entra!',c:'#2e9d4f'})}
 const p0x=()=>G.p.x+40;
 
@@ -276,7 +276,7 @@ const dx=tx-mc.x,dy=ty-mc.y,d=Math.hypot(dx,dy);mc.mv=0;if(d>8){mc.ang=Math.atan
 if(best&&bd<34&&mc.cd<=0){mc.cd=2.2;scare(best,6);sfx('whistle');pop(mc.x,mc.y,pick(['Fuori!','Via di qua!','Non toccate i PC!']),'#1d6fd6')}}
 for(const f of G.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt}G.fx=G.fx.filter(f=>f.life>0);
 G.dirt=Math.min(100,G.trash.reduce((s,t)=>s+(t.kind==='pipi'?11:t.kind==='bottiglia'?6:t.kind==='foglio'?3:t.kind==='cavo'?5:4),0)+(G.guai||0));if(G.chairs)G.dirt=(12-placedN())*100/12;if(G.balls)G.dirt=Math.min(100,G.dirt+G.balls.length*2+G.baskets.filter(b=>!b.up).length*6);if(!G.chairs&&JJ().dmul)G.dirt*=JJ().dmul;if(G.seg)G.dirt=(8-Math.min(8,G.seg.deliv))*12.5;
-if(G.chairs){const pl=placedN();if(pl===12){G.full+=dt;if(G.full>1.5){const tb=Math.ceil(G.time)*2;S.score+=tb;pop(200,320,'Bonus tempo +'+tb,'#2e9d4f');end(true)}}else G.full=0;if(running&&G.time<=0)end(pl>=6||adm.inv)}
+if(G.chairs){const pl=placedN();if(pl===12){G.full+=dt;if(G.full>1.5){const tb=Math.ceil(G.time)*2;S.score+=tb;pop(200,320,'Bonus tempo +'+tb,'#2e9d4f');end(true)}}else G.full=0;if(running&&G.time<=0)end(pl>=5||adm.inv)}
 else if(G.seg){if(running&&G.time<=0)end(G.seg.deliv>=4||adm.inv)}else if(G.dirt>=100&&!adm.inv)end(false);else if(G.time<=0)end(true);hud()}
 
 function target(k){if(k.type==='dispetto')return dispTarget(k);if(k.type==='palla')return ballTarget(k);if(k.type==='pipi'&&Math.random()<.7){const i=Math.random()*4|0;const q={x:58+i*78+rnd(-14,14),y:rnd(110,200)};if(!hitRect(q.x,q.y,12,G.rects))return q}return freePt(12)}
@@ -285,7 +285,7 @@ function hud(){$('time').textContent='⏱ '+Math.max(0,Math.ceil(G.time));$('sco
 
 function end(win){running=false;stopMusic();sfx(win?'bell':'lose');act.broom=false;S.best=Math.max(S.best,S.score);const card=$('card');
 if(win){const st=G.dirt<20?3:G.dirt<50?2:1,bonus=st*50;S.score+=bonus;S.best=Math.max(S.best,S.score);
-card.innerHTML=`<h2>Driiin! Campanella!</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${levelName(S.level)} pulita al ${100-Math.round(G.dirt)}%</p><p>Bonus pulizia: +${bonus}<br>Punti: <b>${S.score}</b> · Record: ${S.best}</p>${isLab(S.level)?'<p><b>Livello bonus sbloccato!</b> Gli alunni hanno fatto infuriare il bidello: colpiscili con le bottigliette mentre scappano!</p>':isIng(S.level)?'<p><b>Livello speciale: Raccolta differenziata!</b> Butta ogni rifiuto nel bidone giusto.</p>':isSeg(S.level)?'<p><b>Fine della giornata scolastica!</b> Tutte le scene completate: domani si ricomincia, più difficile.</p>':isCopy(S.level)?'<p><b>Bonus: il posto fisso!</b> Giuseppe non si alza dalla scrivania: stuzzicalo finché non si muove.</p>':`<p>Prossimo: <b>${levelName(S.level+1)}</b>${isLab(S.level+1)?' con il tecnico Marco!':''}</p>`}<button class="go" id="goBtn">${isLab(S.level)?'Livello bonus!':isIng(S.level)?'Differenziata!':isCopy(S.level)?'Il posto fisso!':'Prossimo livello'}</button><br><button class="go2" id="chBtn">Cambia bidello</button>`;S.level++}
+card.innerHTML=`<h2>Driiin! Campanella!</h2><div class="stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>${levelName(S.level)} pulita al ${100-Math.round(G.dirt)}%</p><p>Bonus pulizia: +${bonus}<br>Punti: <b>${S.score}</b> · Record: ${S.best}</p>${isLab(S.level)?'<p><b>Livello bonus sbloccato!</b> Gli alunni hanno fatto infuriare il bidello: colpiscili con le bottigliette mentre scappano!</p>':isIng(S.level)?'<p><b>Livello speciale: Raccolta differenziata!</b> Butta ogni rifiuto nel bidone giusto.</p>':isMagna(S.level)?'<p><b>Fine della giornata scolastica!</b> Tutte le scene completate: domani si ricomincia, più difficile.</p>':isCopy(S.level)?'<p><b>Bonus: il posto fisso!</b> Giuseppe non si alza dalla scrivania: stuzzicalo finché non si muove.</p>':`<p>Prossimo: <b>${levelName(S.level+1)}</b>${isLab(S.level+1)?' con il tecnico Marco!':''}</p>`}<button class="go" id="goBtn">${isLab(S.level)?'Livello bonus!':isIng(S.level)?'Differenziata!':isCopy(S.level)?'Il posto fisso!':'Prossimo livello'}</button><br><button class="go2" id="chBtn">Cambia bidello</button>`;S.level++}
 else{S.score=G.startScore;card.innerHTML=`<h2>Il Preside ti chiama!</h2><p>${G.seg?'Troppe circolari non consegnate: Nicole è disperata!</p><p>Ricordati: prendi la circolare da Nicole e portala alla porta giusta, seguendo la freccia.</p>':G.chairs?'La conferenza non può iniziare: troppe sedie fuori posto!</p><p>Ricordati: prendi le sedie e mettile come nello schema in alto. Spruzza lo spray sui ragazzi dispettosi.</p>':G.vis?'Troppi guai all\'ingresso: intrusi entrati e chiamate perse.</p><p>Ricordati: ferma con la scopa chi ha il cartellino rosso e corri al telefono quando squilla.</p>':`Lo sporco ha raggiunto il 100% in ${levelName(S.level)}.</p><p>Ricordati: la scopa per le carte, lo spray per la pipì.</p>`}<p>Record: ${S.best}</p><button class="go" id="goBtn">Riprova</button><br><button class="go2" id="chBtn">Cambia bidello</button>`}
 $('stage').classList.add('menu');$('card').className='card';saveProg();$('ov').hidden=false;$('goBtn').onclick=(win&&isLab(S.level-1))?startBonus:(win&&isIng(S.level-1))?startDiff:(win&&isCopy(S.level-1))?startFisso:startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
 
@@ -518,16 +518,16 @@ if(Math.hypot(p.x-PHA.x,p.y-PHA.y)<32){const pts=Math.max(15,Math.round(50-ph.t*
 else if(ph.t>9){G.guai+=10;pop(70,330,'Chiamata persa!','#d6332a');sfx('empty');ph.state='idle';ph.next=rnd(5,9)}}}
 
 const SLOTS=(()=>{const a=[];for(const y of[250,320,390])for(const x of[95,145,255,305])a.push({x,y});return a})();
-function initMagna(){G.slots=SLOTS.map(s=>({x:s.x,y:s.y,ch:null}));G.chairs=[];for(let i=0;i<12;i++){let q;for(let k=0;k<80;k++){q=freePt(14);if(q.y>440||q.x<55||q.x>345)break}G.chairs.push({x:q.x,y:q.y,rot:rnd(0,6.28),slot:-1,held:0})}G.carry=null;G.mice=[];G.miceT=3;G.full=0;G.time=80}
+function initMagna(){G.slots=SLOTS.map(s=>({x:s.x,y:s.y,ch:null}));G.chairs=[];for(let i=0;i<12;i++){let q;for(let k=0;k<80;k++){q=freePt(14);if(q.y>440||q.x<55||q.x>345)break}G.chairs.push({x:q.x,y:q.y,rot:rnd(0,6.28),slot:-1,held:0})}G.carry=null;G.mice=[];G.miceT=3;G.full=0;G.time=100}
 const placedN=()=>G.slots?G.slots.filter(s=>s.ch).length:0;
 function carryAct(){const p=G.p,fx=p.x+Math.cos(p.ang)*22,fy=p.y+Math.sin(p.ang)*22;
-if(G.carry){const c=G.carry;let best=null,bd=40;for(const s of G.slots)if(!s.ch){const d=Math.hypot(s.x-fx,s.y-fy);if(d<bd){bd=d;best=s}}c.held=0;G.carry=null;
+if(G.carry){const c=G.carry;let best=null,bd=55;for(const s of G.slots)if(!s.ch){const d=Math.hypot(s.x-fx,s.y-fy);if(d<bd){bd=d;best=s}}c.held=0;G.carry=null;
 if(best){best.ch=c;c.slot=G.slots.indexOf(best);c.x=best.x;c.y=best.y;c.rot=0;S.score+=15;sfx('ok');pop(c.x,c.y,'Sedia a posto! +15','#2e9d4f');if(placedN()===12)pop(200,320,'Tutte le sedie a posto!','#2e9d4f')}
 else{c.x=Math.max(16,Math.min(384,fx));c.y=Math.max(150,Math.min(624,fy));c.rot=p.ang+Math.PI/2;sfx('plic')}return}
-let best=null,bd=30;for(const c of G.chairs)if(!c.held){const d=Math.hypot(c.x-fx,c.y-fy);if(d<bd){bd=d;best=c}}
+let best=null,bd=40;for(const c of G.chairs)if(!c.held){const d=Math.hypot(c.x-fx,c.y-fy);if(d<bd){bd=d;best=c}}
 if(best){if(best.slot>=0){G.slots[best.slot].ch=null;best.slot=-1}best.held=1;G.carry=best;sfx('broom')}
 else for(const k of G.kids)if(Math.hypot(k.x-fx,k.y-fy)<44)scare(k,4)}
-function dispTarget(k){if(k.chair)return freePt(12);const pl=G.chairs.filter(c=>c.slot>=0&&!c.held);if(pl.length){k.want=pick(pl);return{x:k.want.x,y:k.want.y+12}}k.want=null;return freePt(12)}
+function dispTarget(k){if(k.chair)return freePt(12);if(Math.random()<.4){k.want=null;return freePt(12)}const pl=G.chairs.filter(c=>c.slot>=0&&!c.held);if(pl.length){k.want=pick(pl);return{x:k.want.x,y:k.want.y+12}}k.want=null;return freePt(12)}
 function kidArrive(k){if(k.chair){kidDrop(k);return}const c=k.want;if(c&&c.slot>=0&&!c.held&&Math.hypot(c.x-k.x,c.y-k.y)<22){G.slots[c.slot].ch=null;c.slot=-1;c.held=2;k.chair=c;sfx('eek');pop(k.x,k.y,'Dispetto!','#d6332a')}k.want=null}
 function kidDrop(k){const c=k.chair;if(!c)return;c.x=k.x;c.y=Math.max(150,k.y);c.rot=rnd(0,6.28);c.held=0;k.chair=null}
 function makeChair3D(c){if(!dynG)return;const g=new T3.Group();mk('box','#3a5f8f',14,2,13,0,12,0,g);mk('box','#3a5f8f',14,14,2,0,20,6.5,g);for(const sx of[-1,1])for(const sz of[-1,1])mk('cyl','#555555',.9,11,.9,sx*6,6,sz*5.5,g);c.M=g;dynG.add(g)}
@@ -661,7 +661,7 @@ $('card').innerHTML=`<h2>Bonus finito!</h2><div class="stars">${'★'.repeat(st)
 $('stage').classList.add('menu');$('card').className='card';$('ov').hidden=false;saveProg();$('goBtn').onclick=startLevel;$('chBtn').onclick=showSelect;$('goBtn').focus()}
 
 /* ---------- versione e aggiornamenti ---------- */
-const VERSION='1.8.1',NEWS='in Segreteria arriva Rolando, il tecnico che ripara i PC… e dà fastidio!';
+const VERSION='1.8.2',NEWS='Aula Magna più facile e spostata come gran finale della giornata';
 function banner(txt,btn,fn){$('updTxt').textContent=txt;const b=$('updBtn');b.hidden=!btn;if(btn){b.textContent=btn;b.onclick=fn}$('upd').hidden=false}
 function swInit(){$('updX').onclick=()=>{$('upd').hidden=true};
 try{const prev=localStorage.getItem('bidello-ver');if(prev&&prev!==VERSION){banner('Aggiornato alla versione '+VERSION+'! Novità: '+NEWS+'.');setTimeout(()=>{$('upd').hidden=true},9000)}localStorage.setItem('bidello-ver',VERSION)}catch(e){}
@@ -801,7 +801,7 @@ let vtN=0,vtT=0;function verTap(){const n=performance.now();if(n-vtT>2000)vtN=0;
 function showLogin(){const c=$('card');c.className='card';c.innerHTML='<h2>Area riservata</h2><p>Inserisci il PIN amministratore</p><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" aria-label="PIN" style="font-size:22px;text-align:center;width:170px;padding:8px;border:2px solid #1f1a10;border-radius:10px"><p id="pinMsg" class="small" style="min-height:1.4em"></p><button class="go" id="pinOk">Entra</button><br><button class="go2" id="pinNo">Annulla</button>';
 const go=async()=>{let ok=false;try{ok=(await sha($('pin').value.trim()))===ADMH}catch(e){}if(ok){adm.on=true;try{localStorage.setItem('bidello-admin','1')}catch(e){}sfx('ok');showAdmin()}else{$('pinMsg').textContent='PIN sbagliato';$('pin').value='';sfx('buzz')}};
 $('pinOk').onclick=go;$('pin').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')go()});$('pinNo').onclick=showSelect;$('pin').focus()}
-function showAdmin(){const c=$('card');c.className='card sel';const L=[[1,'Aula'],[2,'Bagni'],[3,'Laboratorio'],[4,'Ingresso'],[5,'Aula Magna'],[6,'Palestra'],[7,'Copisteria'],[8,'Segreteria']];
+function showAdmin(){const c=$('card');c.className='card sel';const L=[[1,'Aula'],[2,'Bagni'],[3,'Laboratorio'],[4,'Ingresso'],[5,'Palestra'],[6,'Copisteria'],[7,'Segreteria'],[8,'Aula Magna']];
 c.innerHTML='<h2>Pannello admin</h2><p class="small">Scegli una scena da provare</p><div class="lvls">'+L.map(([n,t])=>'<button class="go2 al" data-l="'+n+'">'+t+'</button>').join('')+'<button class="go2 al" data-s="b">Bonus bottiglie</button><button class="go2 al" data-s="d">Differenziata</button><button class="go2 al" data-s="f">Posto fisso</button><button class="go2 al" data-s="i">Intro</button></div><label style="display:flex;gap:8px;justify-content:center;align-items:center;margin:14px 0 4px;font-weight:800"><input type="checkbox" id="inv" style="width:22px;height:22px"> Invincibile: non si perde mai</label><button class="go" id="admBack">Torna al gioco</button><br><button class="go2" id="admOut">Esci da admin</button>';
 $('inv').checked=adm.inv;c.querySelectorAll('.al').forEach(b=>b.onclick=()=>{initAudio();const l=+b.dataset.l;if(l){S.level=l;startLevel()}else({b:startBonus,d:startDiff,f:startFisso,i:startIntro})[b.dataset.s]()});
 $('inv').onchange=e=>{adm.inv=e.target.checked};$('admBack').onclick=showSelect;$('admOut').onclick=()=>{adm.on=false;adm.inv=false;try{localStorage.removeItem('bidello-admin')}catch(e){}showSelect()};$('ov').hidden=false}
